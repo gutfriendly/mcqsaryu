@@ -18,35 +18,34 @@ jobs:
       - name: Extract Android project ZIP
         shell: bash
         run: |
-          shopt -s nullglob
-          zips=( *.zip )
+          set -e
+          mkdir -p extracted
+          ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
 
-          if [ "${#zips[@]}" -ne 1 ]; then
-            echo "Expected exactly one ZIP in repository root."
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ZIP file not found"
             exit 1
           fi
 
-          mkdir extracted
-          unzip -q "${zips[0]}" -d extracted
+          unzip -q "$ZIP_FILE" -d extracted
 
-          PROJECT_DIR=$(find extracted -type f \
-            \( -name settings.gradle -o -name settings.gradle.kts \) \
-            -printf '%h\n' | head -n 1)
+          PROJECT_DIR=$(find extracted -type f -name settings.gradle -printf '%h\n' | head -n 1)
 
           if [ -z "$PROJECT_DIR" ]; then
-            echo "Android project not found in ZIP."
+            echo "Android project not found"
             exit 1
           fi
 
           cp -a "$PROJECT_DIR"/. .
-          chmod +x gradlew
+          test -f settings.gradle
+          test -f app/build.gradle
 
-      - name: Commit extracted project
+      - name: Commit extracted files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Extract Android project from ZIP" || true
+          git commit -m "Extract Android project" || true
           git push
 
       - name: Setup Java
@@ -55,11 +54,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle
+      - name: Setup Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
 
       - name: Build APK
-        run: ./gradlew assembleDebug
+        run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
