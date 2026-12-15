@@ -1,0 +1,68 @@
+
+name: Extract ZIP and Build APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Android project ZIP
+        shell: bash
+        run: |
+          shopt -s nullglob
+          zips=( *.zip )
+
+          if [ "${#zips[@]}" -ne 1 ]; then
+            echo "Expected exactly one ZIP in repository root."
+            exit 1
+          fi
+
+          mkdir extracted
+          unzip -q "${zips[0]}" -d extracted
+
+          PROJECT_DIR=$(find extracted -type f \
+            \( -name settings.gradle -o -name settings.gradle.kts \) \
+            -printf '%h\n' | head -n 1)
+
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Android project not found in ZIP."
+            exit 1
+          fi
+
+          cp -a "$PROJECT_DIR"/. .
+          chmod +x gradlew
+
+      - name: Commit extracted project
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract Android project from ZIP" || true
+          git push
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APK
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GK-Champion-Class-1-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
