@@ -2,44 +2,60 @@ package com.gkchampion.class1;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.graphics.Typeface;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.*;
-import java.util.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivity extends Activity {
-    static class Question {
-        String topic, question, explanation;
-        String[] options;
-        int answer;
-        Question(String t, String q, String[] o, int a, String e) {
-            topic=t; question=q; options=o; answer=a; explanation=e;
+
+    private static class Question {
+        final String topic, question, explanation;
+        final String[] options;
+        final int answer;
+        Question(String topic, String question, String[] options, int answer, String explanation) {
+            this.topic = topic;
+            this.question = question;
+            this.options = options;
+            this.answer = answer;
+            this.explanation = explanation;
         }
     }
 
-    private final List<Question> questions = new ArrayList<>();
-    private final List<Integer> wrong = new ArrayList<>();
-    private int index=0, score=0, selected=-1, runTotal=30;
-    private boolean answered=false, reviewMode=false;
-    private LinearLayout root, content, optionList;
-    private TextView progress, questionText, feedback;
-    private Button[] optionButtons = new Button[4];
+    private final List<Question> allQuestions = new ArrayList<>();
+    private List<Question> runQuestions = new ArrayList<>();
+    private final List<Question> wrongQuestions = new ArrayList<>();
+
+    private int index = 0, score = 0, selected = -1;
+    private boolean answered = false, reviewMode = false;
+
+    private LinearLayout root, content, optionsBox;
+    private TextView feedback, progressLabel;
+    private TextView[] optionCards = new TextView[4];
     private Button nextButton;
 
-    private final int navy = Color.rgb(28, 42, 74);
-    private final int blue = Color.rgb(67, 97, 238);
-    private final int pale = Color.rgb(241, 245, 255);
-    private final int green = Color.rgb(30, 140, 85);
-    private final int red = Color.rgb(190, 55, 55);
+    private final int ink = Color.rgb(39, 48, 82);
+    private final int purple = Color.rgb(112, 86, 230);
+    private final int pink = Color.rgb(255, 126, 164);
+    private final int sky = Color.rgb(91, 174, 242);
+    private final int page = Color.rgb(248, 247, 255);
+    private final int card = Color.WHITE;
+    private final int green = Color.rgb(31, 145, 91);
+    private final int red = Color.rgb(207, 65, 75);
+    private final int muted = Color.rgb(111, 116, 139);
 
-    @Override public void onCreate(Bundle b) {
-        super.onCreate(b);
-        getWindow().setStatusBarColor(navy);
-        getWindow().setNavigationBarColor(navy);
+    @Override
+    public void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().setStatusBarColor(Color.rgb(95, 76, 205));
+        getWindow().setNavigationBarColor(Color.rgb(95, 76, 205));
         loadQuestions();
+        runQuestions = new ArrayList<>(allQuestions);
         showHome();
     }
 
@@ -77,138 +93,337 @@ public class MainActivity extends Activity {
         add("Animal Baby Names","What is a baby elephant called?",new String[]{"Calf","Puppy","Lamb","Kitten"},0,"A baby elephant is called a calf.");
         add("Animal Baby Names","What is the larva of a butterfly called?",new String[]{"Caterpillar","Tadpole","Duckling","Foal"},0,"A butterfly's larva is called a caterpillar.");
     }
-    private void add(String t,String q,String[] o,int a,String e){questions.add(new Question(t,q,o,a,e));}
 
-    private void base(String title) {
-        root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.WHITE);
-        ScrollView scroll = new ScrollView(this);
-        content = new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(22),dp(18),dp(22),dp(24));
-        scroll.addView(content);
-        root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        setContentView(root);
-        TextView brand = text("🌟  GK CHAMPION",18,navy,true);
+    private void add(String t, String q, String[] o, int a, String e) {
+        allQuestions.add(new Question(t, q, o, a, e));
+    }
+
+    private void base() {
+        root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(page);
+
+        TextView brand = label("🌈  GK CHAMPION", 19, ink, true);
         brand.setGravity(Gravity.CENTER);
-        brand.setPadding(0,dp(16),0,dp(12));
-        root.addView(brand);
+        brand.setPadding(0, dp(17), 0, dp(14));
+        root.addView(brand, new LinearLayout.LayoutParams(-1, -2));
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(18), dp(8), dp(18), dp(28));
+        scroll.addView(content);
+        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        setContentView(root);
     }
+
     private void showHome() {
-        base("Home");
-        addTitle(content,"Hello, Twinkle! 👋",28);
-        addText(content,"Class 1 • GK Quiz Level 2",17,navy,true);
-        addText(content,"Your fun practice for the written MCQ round.",15,Color.DKGRAY,false);
-        addGap(content,18);
-        addCard(content,"📚  30 Multiple Choice Questions","3 topics • 4 options each • Learn the correct answers");
-        addCard(content,"🎯  Topics","Festivals of India\nMy Body\nAnimal Baby Names");
-        addGap(content,12);
-        Button start=button("START QUIZ",blue); content.addView(start,matchWrap()); start.setOnClickListener(v->startQuiz(false));
-        addGap(content,10);
-        Button practice=button("PRACTICE BY TOPIC",navy); content.addView(practice,matchWrap());
-        practice.setOnClickListener(v->showTopics());
-        addText(content,"Tip: Read each question carefully and choose one answer.",13,Color.GRAY,false);
+        base();
+        addHero("Hello, Twinkle! 👋", "Ready to become a GK superstar?");
+        addCard("⭐  Twinkle Saryu Dalal", "Class 1  •  GK Quiz Practice", 0xFFFFF0F5);
+        addCard("📚  30 fun questions", "Festivals of India  •  My Body  •  Animal Baby Names", 0xFFF0F4FF);
+        addCard("🎯  Learn as you play", "Tap an answer to see instantly whether it is right. Then move to the next question!", 0xFFF0FFF7);
+        addGap(content, 8);
+        Button start = bigButton("🚀  START ALL 30 QUESTIONS", purple);
+        content.addView(start, match());
+        start.setOnClickListener(v -> startAll());
+        addGap(content, 10);
+        Button topics = bigButton("📖  PRACTISE A TOPIC", sky);
+        content.addView(topics, match());
+        topics.setOnClickListener(v -> showTopics());
+        addText("You can do it, Twinkle! 🌟", 15, muted, true, Gravity.CENTER);
     }
+
     private void showTopics() {
-        base("Topics"); addTitle(content,"Choose a topic",25);
-        String[] topics={"Festivals of India","My Body","Animal Baby Names"};
-        for(String topic:topics){Button b=button(topic,blue);content.addView(b,matchWrap());addGap(content,8);b.setOnClickListener(v->startTopic(topic));}
-        Button all=button("ALL 30 QUESTIONS",navy);content.addView(all,matchWrap());all.setOnClickListener(v->startQuiz(false));
+        base();
+        addHero("Pick your adventure! 🎈", "Choose what you want to practise.");
+        topicCard("🪔  Festivals of India", "10 colourful festival questions", "Festivals of India", 0xFFFFF3E8);
+        topicCard("💖  My Body", "10 questions about our amazing body", "My Body", 0xFFFFEFF5);
+        topicCard("🐣  Animal Baby Names", "10 adorable animal family questions", "Animal Baby Names", 0xFFEFFFF7);
+        Button all = bigButton("🌟  ALL 30 QUESTIONS", purple);
+        content.addView(all, match());
+        all.setOnClickListener(v -> startAll());
+        addGap(content, 8);
+        Button home = bigButton("HOME", ink);
+        content.addView(home, match());
+        home.setOnClickListener(v -> showHome());
     }
-    private void startTopic(String topic) {
-        // Build a topic-only run by moving matching questions to the front.
-        List<Question> copy=new ArrayList<>(questions);
-        questions.clear();
-        for(Question q:copy) if(q.topic.equals(topic)) questions.add(q);
-        for(Question q:copy) if(!q.topic.equals(topic)) questions.add(q);
-        startQuiz(true);
+
+    private void topicCard(String title, String desc, String topic, int color) {
+        LinearLayout box = cardBox(color);
+        TextView t = label(title, 19, ink, true);
+        TextView d = label(desc, 14, muted, false);
+        box.addView(t);
+        addGap(box, 5);
+        box.addView(d);
+        content.addView(box, match());
+        addGap(content, 12);
+        box.setOnClickListener(v -> {
+            List<Question> chosen = new ArrayList<>();
+            for (Question q : allQuestions) if (q.topic.equals(topic)) chosen.add(q);
+            startRun(chosen, false);
+        });
     }
-    private void startQuiz(boolean topicMode) {
-        index=0;score=0;wrong.clear();answered=false;reviewMode=false;runTotal=topicMode?10:30;
-        // Restore canonical question order if a topic shuffle occurred.
-        if(questions.size()==30) { /* topic run still uses first 10 matching questions */ }
+
+    private void startAll() {
+        startRun(new ArrayList<>(allQuestions), false);
+    }
+
+    private void startRun(List<Question> list, boolean review) {
+        runQuestions = list;
+        index = 0;
+        score = 0;
+        selected = -1;
+        answered = false;
+        reviewMode = review;
+        wrongQuestions.clear();
         showQuestion();
     }
+
     private void showQuestion() {
-        if(index>=runTotal || index>=questions.size()) { showResult(); return; }
-        Question q=questions.get(index);
-        base("Quiz");
-        progress=text((index+1)+" / "+runTotal+"     •     "+q.topic,14,blue,true);
-        content.addView(progress); addGap(content,14);
-        questionText=text(q.question,22,navy,true); content.addView(questionText); addGap(content,18);
-        optionList=new LinearLayout(this);optionList.setOrientation(LinearLayout.VERTICAL);content.addView(optionList);
-        for(int i=0;i<4;i++){
-            final int choice=i; Button b=button((char)('A'+i)+".  "+q.options[i],pale);
-            b.setTextColor(navy);b.setGravity(Gravity.CENTER_VERTICAL);b.setPadding(dp(16),dp(15),dp(12),dp(15));
-            optionList.addView(b,matchWrap());addGap(optionList,9);optionButtons[i]=b;
-            b.setOnClickListener(v->{if(!answered) choose(choice);});
+        if (index >= runQuestions.size()) {
+            showResult();
+            return;
         }
-        feedback=text("",15,navy,false);content.addView(feedback);addGap(content,12);
-        nextButton=button("CHECK ANSWER",blue);content.addView(nextButton,matchWrap());
-        nextButton.setOnClickListener(v->{if(!answered){if(selected<0){feedback.setText("Please select an answer first.");return;}reveal();}else{index++;showQuestion();}});
-    }
-    private void choose(int choice){selected=choice;for(int i=0;i<4;i++)optionButtons[i].setBackground(round(i==choice?0xFFDCE5FF:0xFFF1F5FF,14));}
-    private void reveal(){
-        answered=true;Question q=questions.get(index);
-        if(selected==q.answer)score++;else wrong.add(index);
-        for(int i=0;i<4;i++){
-            optionButtons[i].setEnabled(false);
-            if(i==q.answer)optionButtons[i].setBackground(round(0xFFDDF5E7,14));
-            else if(i==selected)optionButtons[i].setBackground(round(0xFFFFE1E1,14));
+
+        // Reset state for EVERY new question. This prevents the previous answer
+        // from locking the next question.
+        selected = -1;
+        answered = false;
+
+        Question q = runQuestions.get(index);
+        base();
+
+        LinearLayout topCard = cardBox(0xFFEFEAFF);
+        progressLabel = label("QUESTION " + (index + 1) + " OF " + runQuestions.size(), 13, purple, true);
+        topCard.addView(progressLabel);
+        addGap(topCard, 8);
+
+        ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setMax(runQuestions.size());
+        bar.setProgress(index + 1);
+        bar.setProgressTintList(android.content.res.ColorStateList.valueOf(purple));
+        bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFDCD6FA));
+        topCard.addView(bar, new LinearLayout.LayoutParams(-1, dp(9)));
+        content.addView(topCard, match());
+        addGap(content, 12);
+
+        addCard("📚  " + q.topic, "Twinkle, think carefully and tap one answer!", 0xFFFFFFFF);
+        LinearLayout questionCard = cardBox(0xFFFFFFFF);
+        TextView qText = label(q.question, 21, ink, true);
+        qText.setLineSpacing(dp(3), 1.0f);
+        questionCard.addView(qText);
+        content.addView(questionCard, match());
+        addGap(content, 14);
+
+        addText("CHOOSE ONE ANSWER", 13, muted, true, Gravity.LEFT);
+        optionsBox = new LinearLayout(this);
+        optionsBox.setOrientation(LinearLayout.VERTICAL);
+        content.addView(optionsBox, match());
+
+        for (int i = 0; i < 4; i++) {
+            final int choice = i;
+            TextView option = label((char)('A' + i) + "     " + q.options[i], 17, ink, true);
+            option.setGravity(Gravity.CENTER_VERTICAL);
+            option.setMinHeight(dp(60));
+            option.setPadding(dp(17), dp(14), dp(14), dp(14));
+            option.setBackground(round(0xFFFFFFFF, 18, 0xFFE3E5F2, 2));
+            option.setElevation(dp(2));
+            optionCards[i] = option;
+            optionsBox.addView(option, match());
+            addGap(optionsBox, 10);
+            option.setOnClickListener(v -> chooseAnswer(choice));
         }
-        String result=selected==q.answer?"Correct! 🎉":"Not quite. The correct answer is "+(char)('A'+q.answer)+". "+q.options[q.answer]+".";
-        feedback.setText(result+"\n"+q.explanation);
-        feedback.setTextColor(selected==q.answer?green:red);
-        nextButton.setText(index==runTotal-1?"SEE RESULT":"NEXT QUESTION");
-        selected=-1;
+
+        feedback = label("", 16, ink, true);
+        feedback.setPadding(dp(16), dp(14), dp(16), dp(14));
+        feedback.setVisibility(View.GONE);
+        feedback.setBackground(round(0xFFFFFFFF, 16, 0xFFE4E6EF, 1));
+        content.addView(feedback, match());
+        addGap(content, 12);
+
+        nextButton = bigButton("CHECK ANSWER", purple);
+        content.addView(nextButton, match());
+        nextButton.setOnClickListener(v -> {
+            if (!answered) {
+                if (selected == -1) {
+                    feedback.setVisibility(View.VISIBLE);
+                    feedback.setText("👆 First tap the answer you think is right!");
+                    feedback.setTextColor(ink);
+                } else {
+                    revealAnswer();
+                }
+            } else {
+                index++;
+                showQuestion();
+            }
+        });
     }
-    private void showResult(){
-        base("Result");
-        addTitle(content,"Quiz completed! 🎉",27);
-        addText(content,"Twinkle Saryu Dalal",18,navy,true);
-        addGap(content,14);
-        if(reviewMode) {
-            addCard(content,"Review completed","You practised "+runTotal+" questions you had missed.");
-            addText(content,"Keep practising and you will improve! 🌟",18,blue,true);
+
+    private void chooseAnswer(int choice) {
+        if (answered) return;
+        selected = choice;
+        for (int i = 0; i < 4; i++) {
+            if (i == choice) {
+                optionCards[i].setBackground(round(0xFFECE8FF, 18, purple, 3));
+                optionCards[i].setTextColor(purple);
+            } else {
+                optionCards[i].setBackground(round(0xFFFFFFFF, 18, 0xFFE3E5F2, 2));
+                optionCards[i].setTextColor(ink);
+            }
+        }
+        feedback.setVisibility(View.VISIBLE);
+        feedback.setText("👍 You chose " + (char)('A' + choice) + ". Tap CHECK ANSWER!");
+        feedback.setTextColor(purple);
+    }
+
+    private void revealAnswer() {
+        if (answered || selected < 0) return;
+        answered = true;
+        Question q = runQuestions.get(index);
+        boolean correct = selected == q.answer;
+
+        if (correct) {
+            score++;
+            optionCards[selected].setBackground(round(0xFFE3F8EB, 18, green, 3));
+            optionCards[selected].setTextColor(green);
+            feedback.setText("🎉 HURRAY! THAT IS CORRECT!\n\n" + q.explanation);
+            feedback.setTextColor(green);
         } else {
-            addCard(content,"Your score",""+score+" / "+runTotal+" correct answers");
-            String remark=score>=runTotal*0.8?"Excellent work! 🌟":score>=runTotal*0.5?"Good effort! Keep practising!":"Keep learning. You can do it!";
-            addText(content,remark,18,blue,true);
+            wrongQuestions.add(q);
+            optionCards[selected].setBackground(round(0xFFFFE9E9, 18, red, 3));
+            optionCards[selected].setTextColor(red);
+            optionCards[q.answer].setBackground(round(0xFFE3F8EB, 18, green, 3));
+            optionCards[q.answer].setTextColor(green);
+            feedback.setText("💛 GOOD TRY! LET'S LEARN!\nCorrect answer: " +
+                    (char)('A' + q.answer) + ". " + q.options[q.answer] +
+                    "\n\n" + q.explanation);
+            feedback.setTextColor(ink);
         }
-        addGap(content,14);
-        if(!wrong.isEmpty()){
-            addText(content,"Questions to practise again: "+wrong.size(),15,red,true);
-            Button retry=button("RETRY WRONG ANSWERS",navy);content.addView(retry,matchWrap());
-            retry.setOnClickListener(v->startWrongReview());
-        } else addText(content,"Perfect score! You got every answer right.",16,green,true);
-        addGap(content,10);
-        Button again=button("PLAY AGAIN",blue);content.addView(again,matchWrap());again.setOnClickListener(v->{restoreOrder();startQuiz(false);});
-        Button home=button("HOME",navy);content.addView(home,matchWrap());home.setOnClickListener(v->{restoreOrder();showHome();});
+
+        for (TextView option : optionCards) option.setClickable(false);
+        nextButton.setText(index == runQuestions.size() - 1 ? "🏆  SEE MY SCORE" : "➡️  NEXT QUESTION");
+        nextButton.setBackground(round(pink, 18, pink, 1));
     }
-    private void startWrongReview(){
-        List<Question> selectedQuestions=new ArrayList<>();
-        for(int i:wrong)selectedQuestions.add(questions.get(i));
-        questions.clear();questions.addAll(selectedQuestions);
-        index=0;score=0;wrong.clear();reviewMode=true;showReviewQuestion();
+
+    private void showResult() {
+        base();
+        addHero("You did it, Twinkle! 🏆", "Every question makes you smarter!");
+        LinearLayout scoreCard = cardBox(0xFFEFEAFF);
+        TextView scoreTitle = label("YOUR SCORE", 15, purple, true);
+        scoreTitle.setGravity(Gravity.CENTER);
+        scoreCard.addView(scoreTitle);
+        TextView scoreValue = label(score + " / " + runQuestions.size(), 42, ink, true);
+        scoreValue.setGravity(Gravity.CENTER);
+        scoreCard.addView(scoreValue);
+        TextView name = label("Twinkle Saryu Dalal", 17, ink, true);
+        name.setGravity(Gravity.CENTER);
+        scoreCard.addView(name);
+        content.addView(scoreCard, match());
+        addGap(content, 14);
+
+        String remark = score == runQuestions.size()
+                ? "🌟 SUPERSTAR! A perfect score!"
+                : score >= runQuestions.size() * 0.7
+                ? "🎉 Wonderful work! Keep shining!"
+                : "💪 Great effort! Practise once more!";
+        addCard("💌  " + remark, "You answered " + score + " correctly out of " + runQuestions.size() + ".", 0xFFFFF3E8);
+
+        if (!wrongQuestions.isEmpty()) {
+            Button retry = bigButton("💡  PRACTISE " + wrongQuestions.size() + " MISSED QUESTIONS", sky);
+            content.addView(retry, match());
+            retry.setOnClickListener(v -> startRun(new ArrayList<>(wrongQuestions), true));
+            addGap(content, 10);
+        } else {
+            addCard("🥇  Amazing!", "You got every answer right. Keep it up!", 0xFFEFFFF7);
+        }
+
+        Button again = bigButton("🔁  PLAY ALL QUESTIONS AGAIN", purple);
+        content.addView(again, match());
+        again.setOnClickListener(v -> startAll());
+        addGap(content, 9);
+        Button home = bigButton("🏠  HOME", ink);
+        content.addView(home, match());
+        home.setOnClickListener(v -> showHome());
     }
-    private void showReviewQuestion(){
-        if(index>=questions.size()){showResult();return;}
-        Question q=questions.get(index);base("Review");
-        addText(content,"Review • "+(index+1)+" / "+questions.size(),14,blue,true);addGap(content,12);
-        addTitle(content,q.question,22);
-        for(int i=0;i<4;i++){final int c=i;Button b=button((char)('A'+i)+".  "+q.options[i],pale);b.setTextColor(navy);content.addView(b,matchWrap());addGap(content,8);b.setOnClickListener(v->{for(int j=0;j<4;j++){};feedback.setText(c==q.answer?"Correct! 🎉":"Correct answer: "+q.options[q.answer]);feedback.setTextColor(c==q.answer?green:red);});}
-        feedback=text("",15,navy,false);content.addView(feedback);
-        Button next=button("NEXT",blue);content.addView(next,matchWrap());next.setOnClickListener(v->{index++;showReviewQuestion();});
+
+    private void addHero(String title, String subtitle) {
+        LinearLayout hero = cardBox(0xFFEFEAFF);
+        TextView t = label(title, 27, ink, true);
+        TextView s = label(subtitle, 15, muted, false);
+        hero.addView(t);
+        addGap(hero, 7);
+        hero.addView(s);
+        content.addView(hero, match());
+        addGap(content, 14);
     }
-    private void restoreOrder(){
-        questions.clear();loadQuestions();
+
+    private void addCard(String title, String desc, int color) {
+        LinearLayout box = cardBox(color);
+        box.addView(label(title, 17, ink, true));
+        addGap(box, 5);
+        box.addView(label(desc, 14, muted, false));
+        content.addView(box, match());
+        addGap(content, 12);
     }
-    private TextView text(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(null,Typeface.BOLD);return t;}
-    private void addTitle(LinearLayout p,String s,int size){TextView t=text(s,size,navy,true);t.setPadding(0,dp(12),0,dp(8));p.addView(t);}
-    private void addText(LinearLayout p,String s,int size,int color,boolean bold){TextView t=text(s,size,color,bold);t.setPadding(0,dp(5),0,dp(5));p.addView(t);}
-    private void addGap(LinearLayout p,int h){View v=new View(this);p.addView(v,new LinearLayout.LayoutParams(1,dp(h)));}
-    private void addCard(LinearLayout p,String title,String desc){LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(16),dp(14),dp(16),dp(14));box.setBackground(round(0xFFF1F5FF,16));TextView a=text(title,17,navy,true),b=text(desc,14,Color.DKGRAY,false);box.addView(a);box.addView(b);p.addView(box,matchWrap());addGap(p,12);}
-    private Button button(String s,int color){Button b=new Button(this);b.setText(s);b.setTextSize(15);b.setAllCaps(false);b.setTypeface(null,Typeface.BOLD);b.setTextColor(color==pale?navy:Color.WHITE);b.setBackground(round(color,14));return b;}
-    private GradientDrawable round(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
-    private LinearLayout.LayoutParams matchWrap(){return new LinearLayout.LayoutParams(-1,-2);}
-    private int dp(int x){return (int)(x*getResources().getDisplayMetrics().density+0.5f);}
+
+    private LinearLayout cardBox(int color) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(17), dp(16), dp(17), dp(16));
+        box.setBackground(round(color, 20, 0xFFE9E7F2, 1));
+        box.setElevation(dp(3));
+        return box;
+    }
+
+    private TextView label(String value, int size, int color, boolean bold) {
+        TextView t = new TextView(this);
+        t.setText(value);
+        t.setTextSize(size);
+        t.setTextColor(color);
+        if (bold) t.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        return t;
+    }
+
+    private void addText(String value, int size, int color, boolean bold, int gravity) {
+        TextView t = label(value, size, color, bold);
+        t.setGravity(gravity);
+        t.setPadding(0, dp(5), 0, dp(9));
+        content.addView(t, match());
+    }
+
+    private Button bigButton(String value, int color) {
+        Button b = new Button(this);
+        b.setText(value);
+        b.setTextSize(15);
+        b.setAllCaps(false);
+        b.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        b.setTextColor(Color.WHITE);
+        b.setPadding(dp(12), dp(8), dp(12), dp(8));
+        b.setBackground(round(color, 18, color, 1));
+        b.setElevation(dp(2));
+        return b;
+    }
+
+    private GradientDrawable round(int fill, int radius, int stroke, int strokeWidth) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(fill);
+        d.setCornerRadius(dp(radius));
+        d.setStroke(dp(strokeWidth), stroke);
+        return d;
+    }
+
+    private void addGap(LinearLayout parent, int height) {
+        View gap = new View(this);
+        parent.addView(gap, new LinearLayout.LayoutParams(1, dp(height)));
+    }
+
+    private LinearLayout.LayoutParams match() {
+        return new LinearLayout.LayoutParams(-1, -2);
+    }
+
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+    }
 }
