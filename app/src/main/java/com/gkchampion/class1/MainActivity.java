@@ -11,6 +11,7 @@ import android.widget.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Collections;
 
 public class MainActivity extends Activity {
 
@@ -92,6 +93,103 @@ public class MainActivity extends Activity {
         add("Animal Baby Names","What is a baby duck called?",new String[]{"Chick","Duckling","Calf","Cub"},1,"A baby duck is called a duckling.");
         add("Animal Baby Names","What is a baby elephant called?",new String[]{"Calf","Puppy","Lamb","Kitten"},0,"A baby elephant is called a calf.");
         add("Animal Baby Names","What is the larva of a butterfly called?",new String[]{"Caterpillar","Tadpole","Duckling","Foal"},0,"A butterfly's larva is called a caterpillar.");
+
+        // Additional Festivals of India questions (40 total in this topic)
+        add("Festivals of India","Which festival is famous for decorating homes with lamps?",new String[]{"Diwali","Holi","Bihu","Eid"},0,"People light diyas and decorate homes during Diwali.");
+        add("Festivals of India","Which festival is celebrated with bonfires in many parts of North India?",new String[]{"Lohri","Onam","Easter","Pongal"},0,"Lohri is celebrated with bonfires, songs and dance.");
+        add("Festivals of India","Which festival is associated with Lord Ganesha?",new String[]{"Ganesh Chaturthi","Janmashtami","Baisakhi","Eid"},0,"Ganesh Chaturthi celebrates the birth of Lord Ganesha.");
+        add("Festivals of India","Which festival is celebrated with a big boat race in Kerala?",new String[]{"Onam","Diwali","Holi","Lohri"},0,"Boat races are a popular part of Onam celebrations in Kerala.");
+        add("Festivals of India","Which festival marks the harvest season in Punjab?",new String[]{"Baisakhi","Pongal","Onam","Eid"},0,"Baisakhi is a harvest festival celebrated in Punjab.");
+        add("Festivals of India","Which festival is celebrated by the Parsi community as their New Year?",new String[]{"Navroz","Holi","Dussehra","Pongal"},0,"Navroz is celebrated as the Parsi New Year.");
+        add("Festivals of India","Which festival is celebrated with colours and water?",new String[]{"Holi","Christmas","Eid","Lohri"},0,"People play with colours and water during Holi.");
+        add("Festivals of India","Which festival celebrates the birth of Jesus Christ?",new String[]{"Christmas","Diwali","Onam","Baisakhi"},0,"Christmas celebrates the birth of Jesus Christ.");
+        add("Festivals of India","Which festival is celebrated with a decorated Christmas tree?",new String[]{"Christmas","Pongal","Holi","Bihu"},0,"Many families decorate a Christmas tree during Christmas.");
+        add("Festivals of India","Which festival is known for worshipping the Sun God in Bihar?",new String[]{"Chhath Puja","Lohri","Onam","Eid"},0,"Chhath Puja is dedicated to the Sun God.");
+        add("Festivals of India","Which festival is celebrated in Assam with traditional Bihu dance?",new String[]{"Bihu","Pongal","Diwali","Navroz"},0,"Bihu is an important festival of Assam.");
+        add("Festivals of India","Which festival is celebrated by offering prayers after a month of fasting?",new String[]{"Eid-ul-Fitr","Christmas","Holi","Onam"},0,"Eid-ul-Fitr follows the month of Ramadan.");
+        add("Festivals of India","Which festival is famous for Durga Puja pandals?",new String[]{"Durga Puja","Lohri","Pongal","Baisakhi"},0,"Durga Puja is celebrated with beautifully decorated pandals.");
+        add("Festivals of India","Which festival celebrates the bond of love between brothers and sisters?",new String[]{"Raksha Bandhan","Holi","Pongal","Bihu"},0,"Raksha Bandhan celebrates the sibling bond.");
+        add("Festivals of India","Which festival is celebrated with sugarcane and sweet rice in Tamil Nadu?",new String[]{"Pongal","Onam","Lohri","Eid"},0,"Pongal is celebrated with a special sweet rice dish.");
+        add("Festivals of India","Which festival is associated with the story of Lord Rama returning to Ayodhya?",new String[]{"Diwali","Baisakhi","Bihu","Easter"},0,"Diwali is linked with Lord Rama's return to Ayodhya.");
+        add("Festivals of India","Which festival is celebrated by decorating a small hill of cow dung in some regions?",new String[]{"Govardhan Puja","Christmas","Eid","Lohri"},0,"Govardhan Puja is celebrated on the day after Diwali in many places.");
+        add("Festivals of India","Which festival is celebrated in spring with yellow clothes in Punjab?",new String[]{"Basant Panchami","Onam","Christmas","Eid"},0,"Basant Panchami welcomes spring and is associated with yellow.");
+        add("Festivals of India","Which festival is also called the festival of harvest in Kerala?",new String[]{"Onam","Holi","Diwali","Lohri"},0,"Onam is a harvest festival of Kerala.");
+        add("Festivals of India","Which festival includes the worship of Goddess Saraswati?",new String[]{"Basant Panchami","Eid","Christmas","Lohri"},0,"Goddess Saraswati is worshipped on Basant Panchami.");
+        add("Festivals of India","Which festival is celebrated with a nine-night dance called Garba?",new String[]{"Navratri","Pongal","Eid","Christmas"},0,"Garba is a popular dance during Navratri in Gujarat.");
+        add("Festivals of India","Which festival celebrates the victory of Goddess Durga over Mahishasura?",new String[]{"Durga Puja","Lohri","Baisakhi","Pongal"},0,"Durga Puja celebrates Goddess Durga's victory over evil.");
+        add("Festivals of India","Which festival is celebrated by decorating hands with mehndi before Eid?",new String[]{"Eid","Christmas","Bihu","Pongal"},0,"Many people apply mehndi as part of Eid celebrations.");
+        add("Festivals of India","Which festival is celebrated with a special meal called sewaiyan in many homes?",new String[]{"Eid-ul-Fitr","Holi","Lohri","Onam"},0,"Sewaiyan is a popular sweet dish during Eid-ul-Fitr.");
+        add("Festivals of India","Which festival is celebrated in Maharashtra with public Ganesh idols?",new String[]{"Ganesh Chaturthi","Baisakhi","Onam","Bihu"},0,"Ganesh Chaturthi is widely celebrated in Maharashtra.");
+        add("Festivals of India","Which festival is celebrated with bonfires to mark the end of winter in North India?",new String[]{"Lohri","Easter","Onam","Navroz"},0,"Lohri is celebrated around the winter harvest season.");
+        add("Festivals of India","Which festival is celebrated by Christians to remember the resurrection of Jesus?",new String[]{"Easter","Diwali","Holi","Pongal"},0,"Easter celebrates the resurrection of Jesus Christ.");
+        add("Festivals of India","Which festival is known for the famous Mysuru procession?",new String[]{"Mysuru Dasara","Lohri","Eid","Bihu"},0,"Mysuru Dasara is known for its grand procession.");
+        add("Festivals of India","Which festival is celebrated in Gujarat with kite flying on 14 January?",new String[]{"Uttarayan","Onam","Christmas","Eid"},0,"Uttarayan is Gujarat's popular kite-flying festival.");
+        add("Festivals of India","Which festival is celebrated with a large community feast called langar at many gurdwaras?",new String[]{"Gurpurab","Holi","Pongal","Christmas"},0,"Gurpurab commemorates Sikh Gurus and includes community service and langar.");
+
+        // Additional My Body questions (40 total in this topic)
+        add("My Body","Which body part helps us hear sounds?",new String[]{"Ears","Eyes","Nose","Hands"},0,"We hear sounds with our ears.");
+        add("My Body","Which body part helps us see?",new String[]{"Eyes","Ears","Feet","Tongue"},0,"Our eyes help us see the world.");
+        add("My Body","Which body part helps us walk?",new String[]{"Legs","Ears","Teeth","Hair"},0,"We use our legs and feet to walk.");
+        add("My Body","Which body part helps us chew food?",new String[]{"Teeth","Nose","Eyes","Elbows"},0,"Our teeth help us bite and chew food.");
+        add("My Body","What covers and protects the outside of our body?",new String[]{"Skin","Bones","Blood","Hair"},0,"Skin covers and protects our body.");
+        add("My Body","Which body part joins the head to the body?",new String[]{"Neck","Knee","Wrist","Ankle"},0,"The neck joins our head to our body.");
+        add("My Body","Which body part bends in the middle of our arm?",new String[]{"Elbow","Ankle","Neck","Waist"},0,"The elbow helps our arm bend.");
+        add("My Body","Which body part bends our leg?",new String[]{"Knee","Wrist","Shoulder","Finger"},0,"The knee helps our leg bend.");
+        add("My Body","Which part of the body has fingerprints?",new String[]{"Fingers","Ears","Toes only","Hair"},0,"The tips of our fingers have unique fingerprints.");
+        add("My Body","Which organ helps us breathe in and out?",new String[]{"Lungs","Stomach","Heart","Brain"},0,"The lungs help us breathe.");
+        add("My Body","What protects our heart and lungs?",new String[]{"Rib cage","Skull","Kneecap","Fingers"},0,"The rib cage protects the heart and lungs.");
+        add("My Body","Which body part helps us hold a pencil?",new String[]{"Fingers","Knees","Toes","Ears"},0,"We use our fingers and hands to hold a pencil.");
+        add("My Body","Which part of the body helps us stand straight?",new String[]{"Backbone","Tongue","Nose","Teeth"},0,"The backbone helps support our body.");
+        add("My Body","Which organ sends messages around the body?",new String[]{"Brain","Stomach","Liver","Skin"},0,"The brain controls the body and sends messages through nerves.");
+        add("My Body","Which body part helps us talk?",new String[]{"Mouth","Knee","Elbow","Foot"},0,"We use our mouth and tongue to speak.");
+        add("My Body","Which part of the body helps us chew and smile?",new String[]{"Mouth","Ankle","Shoulder","Back"},0,"Our mouth helps us eat, speak and smile.");
+        add("My Body","What do we use to clap?",new String[]{"Hands","Feet","Ears","Eyes"},0,"We clap by bringing our hands together.");
+        add("My Body","Which body part is at the end of each leg?",new String[]{"Foot","Hand","Elbow","Neck"},0,"A foot is at the end of each leg.");
+        add("My Body","Which body part connects the hand to the arm?",new String[]{"Wrist","Ankle","Knee","Neck"},0,"The wrist connects the hand to the arm.");
+        add("My Body","Which body part connects the foot to the leg?",new String[]{"Ankle","Wrist","Elbow","Shoulder"},0,"The ankle connects the foot to the leg.");
+        add("My Body","Which organ helps clean the air we breathe?",new String[]{"Nose","Teeth","Knee","Fingers"},0,"The nose filters, warms and moistens the air we breathe.");
+        add("My Body","Which body part has nails?",new String[]{"Fingers and toes","Ears only","Nose only","Elbows only"},0,"We have nails on our fingers and toes.");
+        add("My Body","Which part of the body helps us balance while standing?",new String[]{"Inner ears","Teeth","Tongue","Hair"},0,"The inner ears help our body keep balance.");
+        add("My Body","What carries blood around the body?",new String[]{"Blood vessels","Food pipe","Windpipe","Bones"},0,"Blood vessels carry blood throughout the body.");
+        add("My Body","Which tube carries food from the mouth to the stomach?",new String[]{"Food pipe","Windpipe","Blood vessel","Nerve"},0,"The food pipe carries swallowed food to the stomach.");
+        add("My Body","Which tube carries air towards the lungs?",new String[]{"Windpipe","Food pipe","Food tube","Blood vessel"},0,"The windpipe carries air towards the lungs.");
+        add("My Body","Which part of the body helps us bend our arm?",new String[]{"Elbow joint","Ankle joint","Knee cap","Jaw"},0,"The elbow joint lets the arm bend.");
+        add("My Body","Which body part helps us taste sweet or salty food?",new String[]{"Tongue","Ear","Skin","Hair"},0,"The tongue helps us taste different flavours.");
+        add("My Body","What should we use to brush our teeth?",new String[]{"Toothbrush","Hairbrush","Comb","Towel"},0,"A toothbrush is used to clean our teeth.");
+        add("My Body","How many legs does a healthy human usually have?",new String[]{"Two","One","Three","Four"},0,"A human usually has two legs.");
+
+        // Additional Animal Baby Names questions (40 total in this topic)
+        add("Animal Baby Names","What is a baby sheep called?",new String[]{"Lamb","Calf","Foal","Cub"},0,"A baby sheep is called a lamb.");
+        add("Animal Baby Names","What is a baby pig called?",new String[]{"Piglet","Kitten","Chick","Kid"},0,"A baby pig is called a piglet.");
+        add("Animal Baby Names","What is a baby deer called?",new String[]{"Fawn","Foal","Puppy","Calf"},0,"A baby deer is called a fawn.");
+        add("Animal Baby Names","What is a baby kangaroo called?",new String[]{"Joey","Cub","Chick","Lamb"},0,"A baby kangaroo is called a joey.");
+        add("Animal Baby Names","What is a baby rabbit called?",new String[]{"Kit","Calf","Foal","Duckling"},0,"A baby rabbit is called a kit or kitten.");
+        add("Animal Baby Names","What is a baby chicken called?",new String[]{"Chick","Duckling","Cub","Kid"},0,"A baby chicken is called a chick.");
+        add("Animal Baby Names","What is a baby goose called?",new String[]{"Gosling","Foal","Lamb","Puppy"},0,"A baby goose is called a gosling.");
+        add("Animal Baby Names","What is a baby frog called?",new String[]{"Tadpole","Caterpillar","Calf","Fawn"},0,"A young frog is called a tadpole.");
+        add("Animal Baby Names","What is a baby butterfly before it becomes a butterfly?",new String[]{"Caterpillar","Tadpole","Gosling","Joey"},0,"A butterfly begins life as a caterpillar.");
+        add("Animal Baby Names","What is a baby bear called?",new String[]{"Cub","Calf","Foal","Chick"},0,"A baby bear is called a cub.");
+        add("Animal Baby Names","What is a baby fox called?",new String[]{"Kit","Lamb","Duckling","Calf"},0,"A baby fox is called a kit or cub.");
+        add("Animal Baby Names","What is a baby whale called?",new String[]{"Calf","Puppy","Foal","Chick"},0,"A baby whale is called a calf.");
+        add("Animal Baby Names","What is a baby dolphin called?",new String[]{"Calf","Cub","Lamb","Piglet"},0,"A baby dolphin is called a calf.");
+        add("Animal Baby Names","What is a baby camel called?",new String[]{"Calf","Chick","Kitten","Gosling"},0,"A baby camel is called a calf.");
+        add("Animal Baby Names","What is a baby donkey called?",new String[]{"Foal","Cub","Lamb","Duckling"},0,"A baby donkey is called a foal.");
+        add("Animal Baby Names","What is a baby owl called?",new String[]{"Owlet","Calf","Joey","Piglet"},0,"A baby owl is called an owlet.");
+        add("Animal Baby Names","What is a baby eagle called?",new String[]{"Eaglet","Kit","Foal","Lamb"},0,"A baby eagle is called an eaglet.");
+        add("Animal Baby Names","What is a baby swan called?",new String[]{"Cygnet","Chick","Calf","Cub"},0,"A baby swan is called a cygnet.");
+        add("Animal Baby Names","What is a baby fish called?",new String[]{"Fry","Foal","Puppy","Kid"},0,"A very young fish is called a fry.");
+        add("Animal Baby Names","What is a baby insect called after it hatches from an egg?",new String[]{"Larva","Calf","Foal","Cub"},0,"Many insects hatch from eggs as larvae.");
+        add("Animal Baby Names","What is a baby giraffe called?",new String[]{"Calf","Lamb","Chick","Kitten"},0,"A baby giraffe is called a calf.");
+        add("Animal Baby Names","What is a baby zebra called?",new String[]{"Foal","Cub","Piglet","Gosling"},0,"A baby zebra is called a foal.");
+        add("Animal Baby Names","What is a baby camel's name?",new String[]{"Calf","Joey","Chick","Fawn"},0,"A young camel is called a calf.");
+        add("Animal Baby Names","What is a baby leopard called?",new String[]{"Cub","Lamb","Foal","Duckling"},0,"A baby leopard is called a cub.");
+        add("Animal Baby Names","What is a baby tiger called?",new String[]{"Cub","Calf","Kit","Chick"},0,"A baby tiger is called a cub.");
+        add("Animal Baby Names","What is a baby squirrel called?",new String[]{"Kit","Foal","Gosling","Calf"},0,"A baby squirrel is called a kit or kitten.");
+        add("Animal Baby Names","What is a baby seal called?",new String[]{"Pup","Lamb","Chick","Joey"},0,"A baby seal is called a pup.");
+        add("Animal Baby Names","What is a baby dog called?",new String[]{"Puppy","Piglet","Fawn","Cygnet"},0,"A baby dog is called a puppy.");
+        add("Animal Baby Names","What is a baby cat called?",new String[]{"Kitten","Calf","Foal","Owlet"},0,"A baby cat is called a kitten.");
+        add("Animal Baby Names","What is a baby horse called?",new String[]{"Foal","Cub","Gosling","Fry"},0,"A baby horse is called a foal.");
+
     }
 
     private void add(String t, String q, String[] o, int a, String e) {
@@ -122,10 +220,10 @@ public class MainActivity extends Activity {
         base();
         addHero("Hello, Twinkle! 👋", "Ready to become a GK superstar?");
         addCard("⭐  Twinkle Saryu Dalal", "Class 1  •  GK Quiz Practice", 0xFFFFF0F5);
-        addCard("📚  30 fun questions", "Festivals of India  •  My Body  •  Animal Baby Names", 0xFFF0F4FF);
+        addCard("📚  " + allQuestions.size() + " question bank", "A fresh random quiz every time • 30% of the question bank per game", 0xFFF0F4FF);
         addCard("🎯  Learn as you play", "Tap an answer to see instantly whether it is right. Then move to the next question!", 0xFFF0FFF7);
         addGap(content, 8);
-        Button start = bigButton("🚀  START ALL 30 QUESTIONS", purple);
+        Button start = bigButton("🚀  START RANDOM QUIZ", purple);
         content.addView(start, match());
         start.setOnClickListener(v -> startAll());
         addGap(content, 10);
@@ -138,10 +236,10 @@ public class MainActivity extends Activity {
     private void showTopics() {
         base();
         addHero("Pick your adventure! 🎈", "Choose what you want to practise.");
-        topicCard("🪔  Festivals of India", "10 colourful festival questions", "Festivals of India", 0xFFFFF3E8);
-        topicCard("💖  My Body", "10 questions about our amazing body", "My Body", 0xFFFFEFF5);
-        topicCard("🐣  Animal Baby Names", "10 adorable animal family questions", "Animal Baby Names", 0xFFEFFFF7);
-        Button all = bigButton("🌟  ALL 30 QUESTIONS", purple);
+        topicCard("🪔  Festivals of India", "Random practice from the festival question bank", "Festivals of India", 0xFFFFF3E8);
+        topicCard("💖  My Body", "Random practice from the body question bank", "My Body", 0xFFFFEFF5);
+        topicCard("🐣  Animal Baby Names", "Random practice from the animal question bank", "Animal Baby Names", 0xFFEFFFF7);
+        Button all = bigButton("🌟  RANDOM QUIZ FROM ALL TOPICS", purple);
         content.addView(all, match());
         all.setOnClickListener(v -> startAll());
         addGap(content, 8);
@@ -162,12 +260,37 @@ public class MainActivity extends Activity {
         box.setOnClickListener(v -> {
             List<Question> chosen = new ArrayList<>();
             for (Question q : allQuestions) if (q.topic.equals(topic)) chosen.add(q);
-            startRun(chosen, false);
+            startRun(randomSample(chosen), false);
         });
     }
 
+    private List<Question> randomSample(List<Question> pool) {
+        List<Question> shuffled = new ArrayList<>(pool);
+        Collections.shuffle(shuffled);
+        int count = Math.max(1, (int) Math.ceil(shuffled.size() * 0.30));
+        List<Question> sample = new ArrayList<>(shuffled.subList(0, count));
+        Collections.shuffle(sample);
+        List<Question> randomized = new ArrayList<>();
+        for (Question q : sample) randomized.add(shuffleOptions(q));
+        return randomized;
+    }
+
+    private Question shuffleOptions(Question q) {
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < q.options.length; i++) order.add(i);
+        Collections.shuffle(order);
+        String[] shuffledOptions = new String[q.options.length];
+        int newAnswer = -1;
+        for (int i = 0; i < order.size(); i++) {
+            int oldIndex = order.get(i);
+            shuffledOptions[i] = q.options[oldIndex];
+            if (oldIndex == q.answer) newAnswer = i;
+        }
+        return new Question(q.topic, q.question, shuffledOptions, newAnswer, q.explanation);
+    }
+
     private void startAll() {
-        startRun(new ArrayList<>(allQuestions), false);
+        startRun(randomSample(allQuestions), false);
     }
 
     private void startRun(List<Question> list, boolean review) {
@@ -339,7 +462,7 @@ public class MainActivity extends Activity {
             addCard("🥇  Amazing!", "You got every answer right. Keep it up!", 0xFFEFFFF7);
         }
 
-        Button again = bigButton("🔁  PLAY ALL QUESTIONS AGAIN", purple);
+        Button again = bigButton("🔁  PLAY A NEW RANDOM QUIZ", purple);
         content.addView(again, match());
         again.setOnClickListener(v -> startAll());
         addGap(content, 9);
