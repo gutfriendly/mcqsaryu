@@ -3,15 +3,24 @@ package com.gkchampion.class1;
 import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Color;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.*;
+import android.content.SharedPreferences;
+import android.speech.tts.TextToSpeech;
+import java.util.Locale;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Collections;
+import java.util.Calendar;
+import java.util.Date;
+import java.text.SimpleDateFormat;
 
 public class MainActivity extends Activity {
 
@@ -28,6 +37,20 @@ public class MainActivity extends Activity {
         }
     }
 
+    private static class LearningQuestion {
+        final String prompt, hint, explanation;
+        final String[] options;
+        final int answer;
+        LearningQuestion(String p, String h, String[] o, int a, String e) {
+            prompt=p; hint=h; options=o; answer=a; explanation=e;
+        }
+    }
+
+    private String selectedProfile = "";
+    private String currentModule = "";
+    private TextToSpeech speech;
+    private SharedPreferences progressStore;
+    private boolean soundEnabled = true;
     private final List<Question> allQuestions = new ArrayList<>();
     private List<Question> runQuestions = new ArrayList<>();
     private final List<Question> wrongQuestions = new ArrayList<>();
@@ -55,9 +78,19 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         getWindow().setStatusBarColor(Color.rgb(95, 76, 205));
         getWindow().setNavigationBarColor(Color.rgb(95, 76, 205));
+        progressStore = getSharedPreferences("learning_progress", MODE_PRIVATE);
+        soundEnabled = progressStore.getBoolean("sound_enabled", true);
+        speech = new TextToSpeech(this, status -> {
+            if (status == TextToSpeech.SUCCESS) speech.setLanguage(Locale.UK);
+        });
         loadQuestions();
         runQuestions = new ArrayList<>(allQuestions);
         showHome();
+    }
+
+    @Override public void onDestroy() {
+        if (speech != null) { speech.stop(); speech.shutdown(); }
+        super.onDestroy();
     }
 
     private void loadQuestions() {
@@ -201,7 +234,7 @@ public class MainActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(page);
 
-        TextView brand = label("🌈  GK CHAMPION", 19, ink, true);
+        TextView brand = label("🌈  LEARNING WORLD", 19, ink, true);
         brand.setGravity(Gravity.CENTER);
         brand.setPadding(0, dp(17), 0, dp(14));
         root.addView(brand, new LinearLayout.LayoutParams(-1, -2));
@@ -218,50 +251,441 @@ public class MainActivity extends Activity {
 
     private void showHome() {
         base();
-        addHero("Hello, Twinkle! 👋", "Ready to become a GK superstar?");
-        addCard("⭐  Twinkle Saryu Dalal", "Class 1  •  GK Quiz Practice", 0xFFFFF0F5);
-        addCard("📚  " + allQuestions.size() + " question bank", "A fresh random quiz every time • 30% of the question bank per game", 0xFFF0F4FF);
-        addCard("🎯  Learn as you play", "Tap an answer to see instantly whether it is right. Then move to the next question!", 0xFFF0FFF7);
+        addHero("🌈 LEARNING WORLD", "Choose who is learning today!");
+        addCard("🌸  HARISHRI", "UKG Adventure • Letters, sounds, counting, Hindi and writing", 0xFFFFF0F5);
+        Button h = bigButton("START HARISHRI'S WORLD", pink);
+        content.addView(h, match()); h.setOnClickListener(v -> { selectedProfile="Harishri"; showLearningHome(); });
+        addGap(content, 12);
+        addCard("🚀  TWINKLE", "Advanced Adventure • Reading, spelling, tables, Maths, Hindi and GK", 0xFFEFEAFF);
+        Button t = bigButton("START TWINKLE'S WORLD", purple);
+        content.addView(t, match()); t.setOnClickListener(v -> { selectedProfile="Twinkle"; showLearningHome(); });
+        addGap(content, 14);
+        addCard("🔒  Safe learning", "Offline activities • No YouTube • No ads • No endless scrolling", 0xFFEFFFF7);
+    }
+
+    private void showLearningHome() {
+        base();
+        boolean h = selectedProfile.equals("Harishri");
+        addHero("Hello, " + selectedProfile + "! 🌟", h ? "Your UKG learning adventure starts here!" : "Ready for your next learning adventure?");
+        int stars = progressStore.getInt(selectedProfile + "_stars", 0);
+        int streak = progressStore.getInt(selectedProfile + "_streak", 0);
+        int todayCount = progressStore.getInt(selectedProfile + "_today_count", 0);
+        String rank = stars >= 100 ? "Learning Legend" : stars >= 50 ? "Bright Explorer" : stars >= 20 ? "Curious Learner" : "Rising Star";
+        addCard("⭐  YOUR STARS: " + stars + "   🏅 " + rank,
+                "🔥 " + streak + " day learning streak • Keep practising to unlock new badges.", 0xFFFFF6D9);
+        addCard("🎯  TODAY'S GOAL: " + Math.min(todayCount, 3) + " / 3 lessons",
+                todayCount >= 3 ? "Amazing! Today's learning goal is complete. Take a happy break!" : "Complete three short lessons to finish today's learning goal.", 0xFFEFF5FF);
+        ProgressBar dailyBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        dailyBar.setMax(3); dailyBar.setProgress(Math.min(todayCount, 3));
+        dailyBar.setProgressTintList(android.content.res.ColorStateList.valueOf(green));
+        content.addView(dailyBar, new LinearLayout.LayoutParams(-1, dp(10))); addGap(content, 12);
+        Button daily = bigButton("🎁  PLAY TODAY'S MIXED QUEST", pink);
+        content.addView(daily, match()); daily.setOnClickListener(v -> { currentModule = "Daily Quest"; playLearningGame("🎁 Daily Mixed Quest", buildDailyQuest()); });
+        addGap(content, 12);
+        addCard("🗺️  Choose an island", "Complete little challenges to unlock new learning adventures.", 0xFFEFF5FF);
+        moduleButton("🔤  ENGLISH ISLAND", "Phonics • Reading • Spelling", 0xFFEAF4FF, "English");
+        moduleButton("🔢  MATHS KINGDOM", "Counting • Add • Subtract • Tables", 0xFFFFF2DE, "Maths");
+        moduleButton("🌺  HINDI GARDEN", "वर्णमाला • मात्राएँ • शब्द • वाक्य", 0xFFFFEFF5, "Hindi");
+        moduleButton("✏️  WRITING STUDIO", "Trace • Draw • Write", 0xFFEFFFF4, "Writing");
+        moduleButton("🧭  GK EXPLORER", "Animals • India • Body • Festivals", 0xFFF0EDFF, "GK");
         addGap(content, 8);
-        Button start = bigButton("🚀  START RANDOM QUIZ", purple);
-        content.addView(start, match());
-        start.setOnClickListener(v -> startAll());
-        addGap(content, 10);
-        Button topics = bigButton("📖  PRACTISE A TOPIC", sky);
-        content.addView(topics, match());
-        topics.setOnClickListener(v -> showTopics());
-        addText("You can do it, Twinkle! 🌟", 15, muted, true, Gravity.CENTER);
+        Button sound = bigButton(soundEnabled ? "🔊 SOUND: ON" : "🔇 SOUND: OFF", sky);
+        content.addView(sound, match()); sound.setOnClickListener(v -> {
+            soundEnabled = !soundEnabled;
+            progressStore.edit().putBoolean("sound_enabled", soundEnabled).apply();
+            showLearningHome();
+        });
+        addGap(content, 8);
+        Button parent = bigButton("👨‍👩‍👧 PARENT PROGRESS", sky);
+        content.addView(parent, match()); parent.setOnClickListener(v -> showParentProgress());
+        addGap(content, 8);
+        Button back = bigButton("← CHANGE PROFILE", ink);
+        content.addView(back, match()); back.setOnClickListener(v -> showHome());
+    }
+
+
+    private void showParentProgress(){
+        base(); addHero("Parent progress 📊", "Learning progress stays separate for each child.");
+        for(String profile:new String[]{"Harishri","Twinkle"}){
+            int stars=progressStore.getInt(profile+"_stars",0);
+            int streak=progressStore.getInt(profile+"_streak",0);
+            int today=progressStore.getInt(profile+"_today_count",0);
+            addCard((profile.equals("Harishri")?"🌸 ":"🚀 ")+profile+" • "+stars+" stars",
+                    (profile.equals("Harishri")?"UKG learning profile":"Advanced learning profile")+" • 🔥 "+streak+" day streak",
+                    profile.equals("Harishri")?0xFFFFF0F5:0xFFEFEAFF);
+            int completed=progressStore.getInt(profile+"_lessons_completed",0);
+            addText("Lessons completed: "+completed+"  •  Today's lessons: "+today,14,muted,false,Gravity.LEFT);
+        }
+        addCard("Screen-time suggestion","Aim for short guided sessions (about 15–20 minutes), then take a break. The app has no video feed or autoplay.",0xFFEFFFF7);
+        Button back=bigButton("← BACK TO LEARNING",ink);content.addView(back,match());back.setOnClickListener(v->showLearningHome());
+    }
+
+    private void moduleButton(String title, String desc, int color, String module) {
+        LinearLayout box = cardBox(color);
+        box.addView(label(title, 19, ink, true)); addGap(box, 5);
+        box.addView(label(desc, 14, muted, false));
+        content.addView(box, match()); addGap(content, 10);
+        box.setOnClickListener(v -> openModule(module));
+    }
+
+    private void openModule(String module) {
+        currentModule = module;
+        if (module.equals("GK")) { showTopics(); return; }
+        if (module.equals("Writing")) { showWritingStudio(); return; }
+        base();
+        boolean h = selectedProfile.equals("Harishri");
+        addHero(module + (module.equals("Maths") ? " Kingdom 🔢" : module.equals("English") ? " Island 🔤" : " Garden 🌺"),
+                h ? "UKG level • Learn step by step" : "Challenge level • Learn by doing");
+        if (module.equals("English")) {
+            moduleLesson("🔠 Letter names & sounds", "Recognise letters and their sounds", buildEnglishLetters(h));
+            moduleLesson("🧩 Build and read words", "Blend sounds to read simple words", buildEnglishWords(h));
+            moduleLesson("📝 Spelling adventure", "Listen, look and choose the correct spelling", buildSpelling(h));
+            if (!h) moduleLesson("📖 Sentence explorer", "Read a sentence and understand it", buildSentences());
+        } else if (module.equals("Hindi")) {
+            moduleLesson("अक्षर पहचान", "स्वर और व्यंजन पहचानो", buildHindiLetters(h));
+            moduleLesson("मात्रा पहचान", "आ, इ, ई, उ, ऊ की मात्राएँ पहचानो", buildMatras());
+            moduleLesson("मात्रा और शब्द", "मात्रा लगाकर शब्द पढ़ो", buildHindiWords(h));
+            if (!h) moduleLesson("वाक्य पढ़ो", "छोटे वाक्य समझो", buildHindiSentences());
+        } else if (module.equals("Maths")) {
+            moduleLesson("🔢 Number explorer", "Count, compare and number names", buildCounting(h));
+            moduleLesson("➕ Addition workshop", "Objects and number sums", buildAddition(h));
+            moduleLesson("➖ Subtraction station", "Take away and find what remains", buildSubtraction(h));
+            if (!h) {
+                moduleLesson("✖️ Multiplication groups", "Equal groups become multiplication", buildMultiplication(false));
+                addTableBuilderCard();
+                moduleLesson("🏗️ Table challenge", "Practise tables after building them", buildTablePractice(false));
+                moduleLesson("➗ Sharing game", "Share objects equally", buildDivision());
+            } else {
+                moduleLesson("🍎 Equal groups explorer", "A gentle pre-multiplication game with objects", buildMultiplication(true));
+            }
+            moduleLesson("🧠 Number puzzles", "Patterns and little word problems", buildPatterns(h));
+        }
+        Button home = bigButton("← LEARNING WORLD", ink); content.addView(home, match());
+        home.setOnClickListener(v -> showLearningHome());
+    }
+
+    private ArrayList<LearningQuestion> buildDailyQuest() {
+        ArrayList<LearningQuestion> all = new ArrayList<>();
+        boolean ukg = selectedProfile.equals("Harishri");
+        all.addAll(buildEnglishLetters(ukg));
+        all.addAll(buildEnglishWords(ukg));
+        all.addAll(buildSpelling(ukg));
+        all.addAll(buildHindiLetters(ukg));
+        all.addAll(buildHindiWords(ukg));
+        all.addAll(buildCounting(ukg));
+        all.addAll(buildAddition(ukg));
+        all.addAll(buildSubtraction(ukg));
+        if (!ukg) {
+            all.addAll(buildSentences());
+            all.addAll(buildMatras());
+            all.addAll(buildHindiSentences());
+            all.addAll(buildMultiplication(false));
+            all.addAll(buildTablePractice(false));
+            all.addAll(buildDivision());
+        }
+        Collections.shuffle(all);
+        return new ArrayList<>(all.subList(0, Math.min(all.size(), ukg ? 30 : 50)));
+    }
+
+    private void recordPractice() {
+        String today = new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date());
+        String last = progressStore.getString(selectedProfile + "_last_day", "");
+        int streak = progressStore.getInt(selectedProfile + "_streak", 0);
+        if (!today.equals(last)) {
+            Calendar yesterday = Calendar.getInstance();
+            yesterday.add(Calendar.DAY_OF_YEAR, -1);
+            String yesterdayKey = new SimpleDateFormat("yyyyMMdd", Locale.US).format(yesterday.getTime());
+            streak = last.equals(yesterdayKey) ? streak + 1 : 1;
+        }
+        progressStore.edit()
+                .putString(selectedProfile + "_last_day", today)
+                .putInt(selectedProfile + "_streak", streak)
+                .putInt(selectedProfile + "_today_count", progressStore.getString(selectedProfile + "_count_day", "").equals(today)
+                        ? progressStore.getInt(selectedProfile + "_today_count", 0) + 1 : 1)
+                .putString(selectedProfile + "_count_day", today)
+                .putInt(selectedProfile + "_lessons_completed", progressStore.getInt(selectedProfile + "_lessons_completed", 0) + 1)
+                .apply();
+    }
+
+    private void moduleLesson(String title, String desc, ArrayList<LearningQuestion> qs) {
+        LinearLayout box = cardBox(Color.WHITE);
+        box.addView(label(title, 18, ink, true)); addGap(box, 4);
+        box.addView(label(desc + " • " + qs.size() + " challenges", 13, muted, false));
+        content.addView(box, match()); addGap(content, 9);
+        box.setOnClickListener(v -> playLearningGame(title, qs));
+    }
+
+    private LearningQuestion lq(String p, String hint, String a, String b, String c, int answer, String explain) {
+        return new LearningQuestion(p, hint, new String[]{a,b,c}, answer, explain);
+    }
+
+    private ArrayList<LearningQuestion> buildEnglishLetters(boolean ukg) {
+        ArrayList<LearningQuestion> q=new ArrayList<>();
+        String[] letters=ukg?new String[]{"A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"}:new String[]{"A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"};
+        for(int i=0;i<letters.length;i++){ String a=letters[i];
+            if(i==0) q.add(lq("Find the letter A", "Say the alphabet aloud.", "A", "B", "C", 0, "This is the letter A."));
+            else q.add(lq("Which letter comes after " + letters[i-1] + "?", "Say the alphabet aloud.", a, letters[(i+1)%26], letters[(i+2)%26],0,"The letter is "+a+". Keep saying A to Z!"));
+        }
+        String[][] sounds={{"Which letter begins APPLE?","A","B","C"},{"Which letter begins BALL?","B","D","P"},{"Which letter begins CAT?","C","K","S"},{"Which letter begins DOG?","D","B","G"},{"Which letter begins SUN?","S","T","C"}};
+        for(String[] x:sounds) q.add(lq(x[0],"Listen to the first sound.",x[1],x[2],x[3],0,"The first letter is "+x[1]+"."));
+        return q;
+    }
+
+    private ArrayList<LearningQuestion> buildEnglishWords(boolean ukg) {
+        ArrayList<LearningQuestion> q=new ArrayList<>();
+        String[][] words={{"CAT","A small pet that says meow","CAT","CTA","ACT"},{"BAT","An animal that flies at night","BAT","TAB","BTA"},{"SUN","It shines in the sky","SUN","SNU","UNS"},{"PEN","We write with it","PEN","PNE","NEP"},{"CUP","We drink from it","CUP","PCU","UCP"},{"HEN","A bird that lays eggs","HEN","NHE","EHN"},{"FAN","It gives us air","FAN","AFN","NFA"},{"DOG","A pet animal","DOG","GOD","ODG"},{"RED","A colour","RED","DER","ERD"},{"BUS","A vehicle","BUS","SUB","UBS"},{"FISH","An animal that swims","FISH","FSIH","HIFS"},{"SHIP","It sails on water","SHIP","SIPH","PHIS"},{"TREE","A tall plant","TREE","TERE","REET"},{"GREEN","A colour","GREEN","GEREN","GREN"}};
+        for(String[] w:words) q.add(lq("Choose the correct spelling: "+w[1],"Say each sound, then blend it.",w[2],w[3],w[4],0,w[2]+" is spelled "+w[2]+"."));
+        return q;
+    }
+
+    private ArrayList<LearningQuestion> buildSpelling(boolean ukg) { return buildEnglishWords(ukg); }
+    private ArrayList<LearningQuestion> buildSentences() {
+        ArrayList<LearningQuestion> q=new ArrayList<>();
+        q.add(lq("The cat is sleeping. What is sleeping?","Read the whole sentence.","The cat","The dog","The bird",0,"The cat is sleeping."));
+        q.add(lq("I eat an apple. What do I eat?","Find the naming word.","An apple","A ball","A book",0,"I eat an apple."));
+        q.add(lq("The sun is hot. What is hot?","Read carefully.","The sun","The moon","The rain",0,"The sun is hot."));
+        q.add(lq("Which sentence is correct?","Look at capital letter and full stop.","I like milk.","like I milk","Milk like I",0,"A sentence begins with a capital letter and ends with a full stop."));
+        return q;
+    }
+
+    private ArrayList<LearningQuestion> buildHindiLetters(boolean ukg) {
+        ArrayList<LearningQuestion> q=new ArrayList<>();
+        String[] swar={"अ","आ","इ","ई","उ","ऊ","ऋ","ए","ऐ","ओ","औ","अं","अः"};
+        for(int i=0;i<swar.length;i++) q.add(lq("स्वर पहचानो: "+swar[i],"अक्षर को ध्यान से देखो।",swar[i],swar[(i+1)%swar.length],swar[(i+2)%swar.length],0,"यह स्वर है: "+swar[i]));
+        String[] v={"क","ख","ग","घ","च","छ","ज","ट","ड","त","द","न","प","फ","ब","म","य","र","ल","व","स","ह"};
+        for(int i=0;i<v.length;i++) q.add(lq("व्यंजन पहचानो: "+v[i],"अक्षर बोलकर पहचानो।",v[i],v[(i+1)%v.length],v[(i+2)%v.length],0,"यह व्यंजन है: "+v[i]));
+        return q;
+    }
+
+    private ArrayList<LearningQuestion> buildMatras(){
+        ArrayList<LearningQuestion> q=new ArrayList<>();
+        q.add(lq("आ की मात्रा वाला शब्द चुनो","आ की मात्रा ा होती है।","आम","कमल","दिन",0,"आम में आ की मात्रा की ध्वनि है।"));
+        q.add(lq("इ की मात्रा वाला शब्द चुनो","इ की मात्रा ि होती है।","किताब","आम","फूल",0,"किताब में इ की मात्रा है।"));
+        q.add(lq("ई की मात्रा वाला शब्द चुनो","ई की मात्रा ी होती है।","मछली","कमल","अनार",0,"मछली में ई की मात्रा है।"));
+        q.add(lq("उ की मात्रा वाला शब्द चुनो","उ की मात्रा ु होती है।","गुलाब","नदी","आम",0,"गुलाब में उ की मात्रा है।"));
+        q.add(lq("ऊ की मात्रा वाला शब्द चुनो","ऊ की मात्रा ू होती है।","फूल","किताब","कमल",0,"फूल में ऊ की मात्रा है।"));
+        q.add(lq("ए की मात्रा वाला शब्द चुनो","ए की मात्रा े होती है।","सेब","आम","दिन",0,"सेब में ए की मात्रा है।"));
+        q.add(lq("ऐ की मात्रा वाला शब्द चुनो","ऐ की मात्रा ै होती है।","मैना","माला","गुलाब",0,"मैना में ऐ की मात्रा है।"));
+        return q;
+    }
+
+    private ArrayList<LearningQuestion> buildHindiWords(boolean ukg) {
+        ArrayList<LearningQuestion> q=new ArrayList<>();
+        String[][] words={{"कमल","कमल","कलम","कमला"},{"अनार","अनार","अमर","आम"},{"माला","माला","मल","माल"},{"किताब","किताब","कबिता","ताबक"},{"गुलाब","गुलाब","गलब","गुलबा"},{"नदी","नदी","दीन","निद"},{"चिड़िया","चिड़िया","चिड़ीया","चिडिया"},{"खरगोश","खरगोश","खरगोस","गोखरश"}};
+        for(String[] w:words) q.add(lq("सही शब्द चुनो: "+w[0],"शब्द को धीरे-धीरे पढ़ो।",w[1],w[2],w[3],0,"सही शब्द है: "+w[1]));
+        return q;
+    }
+    private ArrayList<LearningQuestion> buildHindiSentences(){
+        ArrayList<LearningQuestion> q=new ArrayList<>();
+        q.add(lq("'राम आम खाता है।' कौन आम खाता है?","वाक्य पढ़ो।","राम","सीता","मोहन",0,"राम आम खाता है।"));
+        q.add(lq("'गाय घास खाती है।' गाय क्या खाती है?","वाक्य में उत्तर ढूँढो।","घास","फल","दूध",0,"गाय घास खाती है।"));
+        return q;
+    }
+
+    private ArrayList<LearningQuestion> buildCounting(boolean ukg) {
+        ArrayList<LearningQuestion> q=new ArrayList<>();
+        int max=ukg?20:100;
+        for(int n=1;n<=max;n++) { final int x=n; q.add(lq("What comes after "+(x-1)+"?","Count forward.",""+x,""+(x+1),""+(Math.max(0,x-2)),0,"After "+(x-1)+" comes "+x+".")); }
+        for(int n=2;n<=20;n+=2) q.add(lq("Which number is bigger? "+n+" or "+(n+1),"Compare the numbers.",""+(n+1),""+n,"They are equal",0,(n+1)+" is bigger."));
+        String[][] names={{"1","one"},{"2","two"},{"3","three"},{"4","four"},{"5","five"},{"6","six"},{"7","seven"},{"8","eight"},{"9","nine"},{"10","ten"}};
+        for(int i=0;i<names.length;i++){String[] pair=names[i];q.add(lq("What is the number name of "+pair[0]+"?","Say the number aloud.",pair[1],names[(i+1)%10][1],names[(i+2)%10][1],0,pair[0]+" is written as "+pair[1]+"."));}
+        return q;
+    }
+    private ArrayList<LearningQuestion> buildAddition(boolean ukg) {
+        ArrayList<LearningQuestion> q=new ArrayList<>(); int limit=ukg?5:20;
+        for(int a=0;a<=limit;a++) for(int b=0;b<=limit && a+b<=limit*2;b+=Math.max(1,limit/5)) { int sum=a+b; int wrong2=sum==0?2:sum-1; q.add(lq("🍎 "+a+" + "+b+" = ?","Count them together. Add the second group.",""+sum,""+(sum+1),""+wrong2,0,a+" plus "+b+" equals "+sum+".")); }
+        return q;
+    }
+    private ArrayList<LearningQuestion> buildSubtraction(boolean ukg) {
+        ArrayList<LearningQuestion> q=new ArrayList<>(); int limit=ukg?10:20;
+        for(int a=1;a<=limit;a++) for(int b=0;b<=a;b++) { int ans=a-b; int wrong2=ans==0?2:ans-1; q.add(lq("🎈 "+a+" − "+b+" = ?","Start with "+a+" and take away "+b+".",""+ans,""+(ans+1),""+wrong2,0,a+" minus "+b+" equals "+ans+".")); }
+        return q;
+    }
+    private ArrayList<LearningQuestion> buildMultiplication(boolean ukg) {
+        ArrayList<LearningQuestion> q=new ArrayList<>(); int max=ukg?3:10;
+        for(int groups=2;groups<=max;groups++) for(int each=1;each<=5;each++) { int ans=groups*each; q.add(lq("There are "+groups+" groups with "+each+" in each group. How many altogether?","Add equal groups: "+java.util.Collections.nCopies(groups,each).toString(),""+ans,""+(ans+groups),""+Math.max(0,ans-1),0,groups+" groups of "+each+" make "+ans+". That is "+groups+" × "+each+".")); }
+        return q;
+    }
+    private void addTableBuilderCard(){
+        LinearLayout box=cardBox(0xFFFFF2DE);
+        box.addView(label("🧱 TABLE BUILDER – Make your own table",18,ink,true)); addGap(box,5);
+        box.addView(label("Choose a number, then build each line by adding the same number again.",14,muted,false));
+        content.addView(box,match()); addGap(content,10); box.setOnClickListener(v->showTableBuilderChoose());
+    }
+
+    private void showTableBuilderChoose(){
+        base(); addHero("🧱 Build a table yourself!","First choose which number you want to practise.");
+        for(int n=2;n<=10;n++){ final int table=n; Button b=bigButton("Build the "+n+" times table",purple);content.addView(b,match());addGap(content,6);b.setOnClickListener(v->showTableBuilderRound(table,1)); }
+        Button back=bigButton("← BACK TO MATHS",ink);content.addView(back,match());back.setOnClickListener(v->openModule("Maths"));
+    }
+
+    private void showTableBuilderRound(int table,int step){
+        if(step>10){
+            progressStore.edit().putInt(selectedProfile+"_stars",progressStore.getInt(selectedProfile+"_stars",0)+5).apply();
+            recordPractice();
+            base();addHero("🏆 Table completed!","You built the "+table+" times table yourself!");
+            for(int i=1;i<=10;i++) addText(table+" × "+i+" = "+(table*i),20,ink,true,Gravity.CENTER);
+            Button again=bigButton("BUILD ANOTHER TABLE",purple);content.addView(again,match());again.setOnClickListener(v->showTableBuilderChoose());
+            Button back=bigButton("← MATHS KINGDOM",ink);content.addView(back,match());back.setOnClickListener(v->openModule("Maths"));return;
+        }
+        base();addHero("The "+table+" times table","Line "+step+" of 10 • Think, then choose!");
+        for(int i=1;i<step;i++) addText(table+" × "+i+" = "+(table*i),18,muted,false,Gravity.CENTER);
+        int previous=table*(step-1),answer=table*step;
+        String hint=step==1?"Start with one group of "+table+".":"Add "+table+" to the previous answer: "+previous+" + "+table+".";
+        addCard(table+" × "+step+" = ?",hint,0xFFFFF6D9);
+        StringBuilder visualGroups = new StringBuilder();
+        for (int g=0; g<step; g++) {
+            if (g>0) visualGroups.append("   +   ");
+            for (int k=0; k<table; k++) visualGroups.append("🍎");
+        }
+        TextView groupsView=label(visualGroups.toString(),20,ink,true);
+        groupsView.setGravity(Gravity.CENTER); content.addView(groupsView,match()); addGap(content,8);
+        ArrayList<Integer> options=new ArrayList<>();options.add(answer);options.add(answer+table);options.add(Math.max(0,answer-table));Collections.shuffle(options);
+        TextView feedback=label("You can work it out!",16,muted,true);content.addView(feedback,match());addGap(content,8);
+        for(int value:options){Button b=bigButton(""+value,sky);content.addView(b,match());addGap(content,7);b.setOnClickListener(v->{if(value==answer){feedback.setText("🌟 Yes! "+previous+" + "+table+" = "+answer);feedback.setTextColor(green);}else{feedback.setText("💛 Try again: add "+table+" to "+previous+".");feedback.setTextColor(ink);}for(int j=0;j<content.getChildCount();j++){View child=content.getChildAt(j);if(child instanceof Button)child.setEnabled(false);}Button next=bigButton(value==answer?"NEXT LINE":"TRY AGAIN",pink);content.addView(next,match());next.setOnClickListener(x->{if(value==answer)showTableBuilderRound(table,step+1);else showTableBuilderRound(table,step);});});}
+        Button exit=bigButton("CHANGE TABLE",ink);content.addView(exit,match());exit.setOnClickListener(v->showTableBuilderChoose());
+    }
+
+    private ArrayList<LearningQuestion> buildTablePractice(boolean ukg) {
+        ArrayList<LearningQuestion> q=new ArrayList<>(); int max=ukg?5:10;
+        for(int table=2;table<=max;table++) for(int n=1;n<=10;n++) { int ans=table*n; q.add(lq("Build the table: "+table+" × "+n+" = ?","Add "+table+" one more time to the previous answer.",""+ans,""+(ans+table),""+Math.max(0,ans-table),0,table+" × "+n+" = "+ans+". Repeated addition: "+table+" added "+n+" times.")); }
+        return q;
+    }
+    private ArrayList<LearningQuestion> buildDivision() {
+        ArrayList<LearningQuestion> q=new ArrayList<>();
+        for(int divisor=2;divisor<=5;divisor++) for(int quotient=1;quotient<=5;quotient++){int total=divisor*quotient;q.add(lq("Share "+total+" sweets equally among "+divisor+" children. How many each?","Make equal groups.",""+quotient,""+(quotient+1),""+Math.max(1,quotient-1),0,total+" shared among "+divisor+" gives "+quotient+" each."));}
+        return q;
+    }
+    private ArrayList<LearningQuestion> buildPatterns(boolean ukg) {
+        ArrayList<LearningQuestion> q=new ArrayList<>();
+        for(int n=1;n<=20;n++) q.add(lq("Complete the pattern: "+n+", "+(n+2)+", "+(n+4)+", ?","What is being added each time?",""+(n+6),""+(n+5),""+(n+7),0,"Add 2 each time. The next number is "+(n+6)+"."));
+        q.add(lq("You have 3 bags with 2 marbles in each. How many marbles?","Draw three groups of two.","6","5","8",0,"2 + 2 + 2 = 6."));
+        return q;
+    }
+
+    private void playLearningGame(String title, ArrayList<LearningQuestion> source) {
+        ArrayList<LearningQuestion> qs=new ArrayList<>(source); Collections.shuffle(qs);
+        int count=Math.min(qs.size(), selectedProfile.equals("Harishri")?10:15);
+        qs=new ArrayList<>(qs.subList(0,count));
+        final ArrayList<LearningQuestion> game=qs;
+        final int[] at={0}, points={0};
+        final ArrayList<LearningQuestion> missed = new ArrayList<>();
+        showLearningQuestion(title,game,at,points,missed);
+    }
+
+    private void showLearningQuestion(String title, ArrayList<LearningQuestion> qs, int[] at, int[] points, ArrayList<LearningQuestion> missed) {
+        if(at[0]>=qs.size()){ finishLearningGame(title,points[0],qs.size(),missed); return; }
+        LearningQuestion q=qs.get(at[0]);
+        final ArrayList<String> shuffledOptions = new ArrayList<>(java.util.Arrays.asList(q.options));
+        Collections.shuffle(shuffledOptions);
+        final String correctOption = q.options[q.answer];
+        base();
+        addHero(title,"Challenge "+(at[0]+1)+" of "+qs.size()+" • "+selectedProfile);
+        addCard(q.prompt,q.hint,0xFFFFFFFF);
+        Button listen=bigButton("🔊 LISTEN",sky); content.addView(listen,match()); listen.setOnClickListener(v->speak(q.prompt));
+        TextView result=label("Choose your answer!",16,muted,true); content.addView(result,match()); addGap(content,8);
+        for(int i=0;i<3;i++){ final int choice=i; Button b=bigButton(shuffledOptions.get(i),0xFF6F68C9); b.setTextColor(Color.WHITE); content.addView(b,match()); addGap(content,8); b.setOnClickListener(v->{
+            if(shuffledOptions.get(choice).equals(correctOption)){ points[0]++; result.setText("🌟 Brilliant! "+q.explanation); result.setTextColor(green); }
+            else { missed.add(q); result.setText("💛 Good try! "+q.explanation); result.setTextColor(ink); }
+            for(int j=0;j<content.getChildCount();j++){View child=content.getChildAt(j); if(child instanceof Button) child.setEnabled(false);}
+            Button next=bigButton(at[0]==qs.size()-1?"SEE MY REWARD":"NEXT CHALLENGE",pink); content.addView(next,match()); next.setOnClickListener(x->{at[0]++;showLearningQuestion(title,qs,at,points,missed);});
+        }); }
+        Button home=bigButton("EXIT TO ISLAND",ink); content.addView(home,match()); home.setOnClickListener(v->openModule(currentModule));
+    }
+
+    private void finishLearningGame(String title,int score,int total,ArrayList<LearningQuestion> missed){
+        int earned=Math.max(1,score); progressStore.edit().putInt(selectedProfile+"_stars",progressStore.getInt(selectedProfile+"_stars",0)+earned).apply();
+        recordPractice();
+        progressStore.edit().putInt(selectedProfile+"_lesson_"+currentModule+"_"+title+"_score",score).apply();
+        base(); addHero("🏆 Adventure complete!","You kept learning, "+selectedProfile+"!");
+        addCard("⭐  "+earned+" stars earned","You answered "+score+" out of "+total+" challenges correctly.",0xFFFFF4D8);
+        addCard("💡  Remember","Mistakes help your brain grow. Try again to get even better!",0xFFEFFFF7);
+        TextView celebration = label("🌟  ⭐  🎉  ⭐  🌟", 34, purple, true);
+        celebration.setGravity(Gravity.CENTER); content.addView(celebration, match());
+        celebration.setScaleX(0.4f); celebration.setScaleY(0.4f); celebration.setAlpha(0f);
+        celebration.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(650).start();
+        if(!missed.isEmpty()){
+            Button retry=bigButton("🧠  PRACTISE "+missed.size()+" TRICKY QUESTIONS",sky);
+            content.addView(retry,match()); addGap(content,8);
+            retry.setOnClickListener(v->playLearningGame("Tricky Questions",new ArrayList<>(missed)));
+        }
+        Button again=bigButton("PLAY AGAIN",purple);content.addView(again,match());again.setOnClickListener(v->{ if(currentModule.equals("Daily Quest")) playLearningGame("🎁 Daily Mixed Quest",buildDailyQuest()); else openModule(currentModule); });
+        Button home=bigButton("LEARNING WORLD",ink);content.addView(home,match());home.setOnClickListener(v->showLearningHome());
+    }
+
+    private void speak(String text){
+        if(!soundEnabled) return;
+        if(speech!=null){
+            boolean hindi=text.matches(".*[\u0900-\u097F].*");
+            speech.setLanguage(hindi?new Locale("hi","IN"):Locale.UK);
+            speech.speak(text,TextToSpeech.QUEUE_FLUSH,null,"lesson");
+        }
+    }
+
+    private void showWritingStudio(){
+        base(); addHero("✏️ Writing Studio","Trace letters with your finger, then practise on paper.");
+        addCard("Harishri","Start with big English letters and Hindi अक्षर.",0xFFFFF0F5);
+        addCard("Twinkle","Practise words, spellings and short sentences.",0xFFEFEAFF);
+        final EditText sample=new EditText(this); sample.setText(selectedProfile.equals("Harishri")?"A  अ  1":"APPLE  कमल  123"); sample.setTextSize(28); sample.setGravity(Gravity.CENTER); content.addView(sample,match());
+        final DrawingPad pad=new DrawingPad(this, selectedProfile.equals("Harishri")?"A  अ  1":"APPLE  कमल  123"); LinearLayout.LayoutParams lp=match(); lp.height=dp(260); content.addView(pad,lp);
+        Button clear=bigButton("CLEAR & TRY AGAIN",sky);content.addView(clear,match());clear.setOnClickListener(v->pad.clearPad());
+        Button say=bigButton("🔊 HEAR THE LETTER / WORD",purple);content.addView(say,match());say.setOnClickListener(v->speak(sample.getText().toString()));
+        addCard("Practice tip","Trace the letter on screen, then write it 3 times on paper. Ask a parent to check pencil grip and letter direction.",0xFFEFFFF7);
+        Button back=bigButton("← BACK",ink);content.addView(back,match());back.setOnClickListener(v->showLearningHome());
+    }
+
+    private class DrawingPad extends View {
+        Paint paint=new Paint(3); Paint guidePaint=new Paint(3); Path path=new Path(); String guide;
+        DrawingPad(android.content.Context c,String g){super(c);guide=g;setBackground(round(Color.WHITE,16,0xFFB8B8CC,2));paint.setColor(purple);paint.setStrokeWidth(dp(6));paint.setStyle(Paint.Style.STROKE);paint.setStrokeCap(Paint.Cap.ROUND);paint.setStrokeJoin(Paint.Join.ROUND);guidePaint.setColor(0x338080A0);guidePaint.setTextSize(dp(48));guidePaint.setTextAlign(Paint.Align.CENTER);}
+        @Override protected void onDraw(Canvas c){super.onDraw(c); c.drawText(guide,getWidth()/2f,getHeight()/2f,guidePaint); c.drawPath(path,paint);}
+        @Override public boolean onTouchEvent(android.view.MotionEvent e){float x=e.getX(),y=e.getY(); if(e.getAction()==android.view.MotionEvent.ACTION_DOWN){path.moveTo(x,y);invalidate();return true;} if(e.getAction()==android.view.MotionEvent.ACTION_MOVE){path.lineTo(x,y);invalidate();return true;} if(e.getAction()==android.view.MotionEvent.ACTION_UP){path.lineTo(x,y);invalidate();return true;}return true;}
+        void clearPad(){path.reset();invalidate();}
     }
 
     private void showTopics() {
         base();
-        addHero("Pick your adventure! 🎈", "Choose what you want to practise.");
-        topicCard("🪔  Festivals of India", "Random practice from the festival question bank", "Festivals of India", 0xFFFFF3E8);
-        topicCard("💖  My Body", "Random practice from the body question bank", "My Body", 0xFFFFEFF5);
-        topicCard("🐣  Animal Baby Names", "Random practice from the animal question bank", "Animal Baby Names", 0xFFEFFFF7);
-        Button all = bigButton("🌟  RANDOM QUIZ FROM ALL TOPICS", purple);
-        content.addView(all, match());
-        all.setOnClickListener(v -> startAll());
-        addGap(content, 8);
-        Button home = bigButton("HOME", ink);
-        content.addView(home, match());
-        home.setOnClickListener(v -> showHome());
+        if(selectedProfile.equals("Harishri")){
+            addHero("GK Garden 🌼", "Easy UKG discovery games!");
+            ArrayList<Question> easy=buildHarishriGK();
+            simpleGkCard("🎨 Colours & shapes", "Recognise everyday colours and shapes", easy, "Colours");
+            simpleGkCard("🐾 Animals & nature", "Learn about animals, birds and nature", easy, "Animals");
+            simpleGkCard("🏡 My little world", "Body parts and everyday things", easy, "My World");
+            Button all=bigButton("🌟 MIXED DISCOVERY GAME",purple);content.addView(all,match());all.setOnClickListener(v->startRun(randomSample(easy),false));
+        } else {
+            addHero("GK Explorer 🧭", "Choose a topic and explore the world!");
+            topicCard("🪔 Festivals of India", "Festival questions", "Festivals of India", 0xFFFFF3E8);
+            topicCard("💖 My Body", "Learn about our body", "My Body", 0xFFFFEFF5);
+            topicCard("🐣 Animal Baby Names", "Discover animal families", "Animal Baby Names", 0xFFEFFFF7);
+            Button all=bigButton("🌟 MIXED GK ADVENTURE",purple);content.addView(all,match());all.setOnClickListener(v->startAll());
+        }
+        Button back=bigButton("← LEARNING WORLD",ink);content.addView(back,match());back.setOnClickListener(v->showLearningHome());
     }
 
-    private void topicCard(String title, String desc, String topic, int color) {
-        LinearLayout box = cardBox(color);
-        TextView t = label(title, 19, ink, true);
-        TextView d = label(desc, 14, muted, false);
-        box.addView(t);
-        addGap(box, 5);
-        box.addView(d);
-        content.addView(box, match());
-        addGap(content, 12);
-        box.setOnClickListener(v -> {
-            List<Question> chosen = new ArrayList<>();
-            for (Question q : allQuestions) if (q.topic.equals(topic)) chosen.add(q);
-            startRun(randomSample(chosen), false);
-        });
+    private ArrayList<Question> buildHarishriGK(){
+        ArrayList<Question> q=new ArrayList<>();
+        q.add(new Question("Colours","What colour is a ripe banana?",new String[]{"Yellow","Blue","Pink","Black"},0,"A ripe banana is yellow."));
+        q.add(new Question("Colours","Which shape has three sides?",new String[]{"Triangle","Circle","Square","Oval"},0,"A triangle has three sides."));
+        q.add(new Question("Colours","What colour are most leaves?",new String[]{"Green","Purple","Orange","Blue"},0,"Most healthy leaves are green."));
+        q.add(new Question("Colours","Which shape is round?",new String[]{"Circle","Square","Triangle","Rectangle"},0,"A circle is round."));
+        q.add(new Question("Animals","Which animal says meow?",new String[]{"Cat","Cow","Dog","Duck"},0,"A cat says meow."));
+        q.add(new Question("Animals","Which animal gives us milk?",new String[]{"Cow","Lion","Tiger","Fox"},0,"A cow gives us milk."));
+        q.add(new Question("Animals","Which bird can talk like people?",new String[]{"Parrot","Hen","Owl","Crow"},0,"A parrot can copy some human sounds."));
+        q.add(new Question("Animals","Where do fish live?",new String[]{"Water","Trees","Desert","Sky"},0,"Fish live in water."));
+        q.add(new Question("My World","Which body part helps us see?",new String[]{"Eyes","Ears","Nose","Feet"},0,"We see with our eyes."));
+        q.add(new Question("My World","What do we use to brush our teeth?",new String[]{"Toothbrush","Spoon","Comb","Cup"},0,"We use a toothbrush to clean our teeth."));
+        q.add(new Question("My World","How many days are there in a week?",new String[]{"Seven","Five","Ten","Two"},0,"There are seven days in a week."));
+        q.add(new Question("My World","Which one is a fruit?",new String[]{"Apple","Potato","Carrot","Onion"},0,"An apple is a fruit."));
+        return q;
+    }
+
+    private void simpleGkCard(String title,String desc,ArrayList<Question> pool,String topic){
+        LinearLayout box=cardBox(0xFFFFF3E8);box.addView(label(title,18,ink,true));addGap(box,4);box.addView(label(desc,14,muted,false));content.addView(box,match());addGap(content,9);
+        box.setOnClickListener(v->{ArrayList<Question> chosen=new ArrayList<>();for(Question q:pool)if(q.topic.equals(topic))chosen.add(q);startRun(randomSample(chosen),false);});
+    }
+
+    private void topicCard(String title,String desc,String topic,int color){
+        LinearLayout box=cardBox(color);box.addView(label(title,18,ink,true));addGap(box,4);box.addView(label(desc,14,muted,false));content.addView(box,match());addGap(content,9);
+        box.setOnClickListener(v->{List<Question> chosen=new ArrayList<>();for(Question q:allQuestions)if(q.topic.equals(topic))chosen.add(q);startRun(randomSample(chosen),false);});
     }
 
     private List<Question> randomSample(List<Question> pool) {
@@ -431,6 +855,8 @@ public class MainActivity extends Activity {
     }
 
     private void showResult() {
+        progressStore.edit().putInt(selectedProfile+"_stars",progressStore.getInt(selectedProfile+"_stars",0)+Math.max(1,score)).apply();
+        recordPractice();
         base();
         addHero("You did it, Twinkle! 🏆", "Every question makes you smarter!");
         LinearLayout scoreCard = cardBox(0xFFEFEAFF);
@@ -440,7 +866,7 @@ public class MainActivity extends Activity {
         TextView scoreValue = label(score + " / " + runQuestions.size(), 42, ink, true);
         scoreValue.setGravity(Gravity.CENTER);
         scoreCard.addView(scoreValue);
-        TextView name = label("Twinkle Saryu Dalal", 17, ink, true);
+        TextView name = label(selectedProfile, 17, ink, true);
         name.setGravity(Gravity.CENTER);
         scoreCard.addView(name);
         content.addView(scoreCard, match());
@@ -468,7 +894,7 @@ public class MainActivity extends Activity {
         addGap(content, 9);
         Button home = bigButton("🏠  HOME", ink);
         content.addView(home, match());
-        home.setOnClickListener(v -> showHome());
+        home.setOnClickListener(v -> showLearningHome());
     }
 
     private void addHero(String title, String subtitle) {
@@ -479,6 +905,8 @@ public class MainActivity extends Activity {
         addGap(hero, 7);
         hero.addView(s);
         content.addView(hero, match());
+        t.setScaleX(0.92f); t.setScaleY(0.92f); t.setAlpha(0f);
+        t.animate().scaleX(1f).scaleY(1f).alpha(1f).setStartDelay(90).setDuration(420).start();
         addGap(content, 14);
     }
 
@@ -497,6 +925,15 @@ public class MainActivity extends Activity {
         box.setPadding(dp(17), dp(16), dp(17), dp(16));
         box.setBackground(round(color, 20, 0xFFE9E7F2, 1));
         box.setElevation(dp(3));
+        box.setAlpha(0f);
+        box.setTranslationY(dp(14));
+        box.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) {
+                v.animate().alpha(1f).translationY(0f).setDuration(360).start();
+                v.removeOnAttachStateChangeListener(this);
+            }
+            @Override public void onViewDetachedFromWindow(View v) { }
+        });
         return box;
     }
 
@@ -526,6 +963,24 @@ public class MainActivity extends Activity {
         b.setPadding(dp(12), dp(8), dp(12), dp(8));
         b.setBackground(round(color, 18, color, 1));
         b.setElevation(dp(2));
+        b.setAlpha(0f);
+        b.setTranslationY(dp(8));
+        b.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) {
+                v.animate().alpha(1f).translationY(0f).setDuration(300).start();
+                v.removeOnAttachStateChangeListener(this);
+            }
+            @Override public void onViewDetachedFromWindow(View v) { }
+        });
+        b.setOnTouchListener((view, event) -> {
+            if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                view.animate().scaleX(0.96f).scaleY(0.96f).setDuration(90).start();
+            } else if (event.getAction() == android.view.MotionEvent.ACTION_UP ||
+                       event.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
+                view.animate().scaleX(1f).scaleY(1f).setDuration(130).start();
+            }
+            return false;
+        });
         return b;
     }
 

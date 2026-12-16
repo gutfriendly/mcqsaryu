@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
-        android:label="GK Champion - Class 1"
+        android:label="Learning World - Kids"
         android:allowBackup="true"
         android:supportsRtl="true">
         <activity

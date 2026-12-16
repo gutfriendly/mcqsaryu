@@ -1,40 +1,30 @@
-# GK Champion – Class 1
+# Learning World – Kids (Android)
 
-An offline Android quiz app for Twinkle Saryu Dalal's Class 1 GK Level 2 practice.
+A native, offline-first educational game for two separate learner profiles:
+- **Harishri – UKG path:** alphabet recognition, early word practice, Hindi letters and words, counting, early addition/subtraction, equal-group exploration, and finger-drawing practice.
+- **Twinkle – advanced path:** English phonics and spelling, sentence comprehension, Hindi reading, number work, addition/subtraction, multiplication groups, tables, early division, patterns, writing practice, and the retained GK question bank.
 
-## Features
-- 30 MCQs across Festivals of India, My Body, and Animal Baby Names
-- Immediate correct/incorrect feedback and short explanations
-- Score summary and retry-wrong-answers flow
-- Topic practice
-- No login, internet permission, ads, or external services
+## Game features
+- Separate profiles and locally saved star totals.
+- Island-style subject navigation and short randomized challenges.
+- Encouraging feedback and explanations after each answer.
+- Android Text-to-Speech for English prompts where a voice is available on the device.
+- Finger-drawing practice pad with guide characters.
+- Existing GK quiz bank and wrong-answer retry flow retained.
+- No internet permission, ads, external links, or video feed.
 
 ## Build APK with GitHub Actions
-1. Create a new **public or private** GitHub repository.
-2. Upload the contents of this project to the repository root (keep `.github/workflows/android.yml`).
-3. Commit/push to `main` (or `master`).
-4. Open the repository's **Actions** tab.
-5. Open **Build Android APK** and wait for the workflow to finish.
-6. Open the completed workflow run, scroll to **Artifacts**, and download `GK-Champion-Class-1-APK`.
-7. Extract the ZIP. Install `app-debug.apk` on the Android phone. If Android asks, allow installation from that source.
-
-You can also start a build manually from Actions → Build Android APK → Run workflow.
+1. Upload the contents of this project to the root of a GitHub repository.
+2. Keep `.github/workflows/android.yml` in place.
+3. Push to `main` or `master`, or run **Build Android APK** manually from Actions.
+4. Download the `GK-Champion-Class-1-APK` artifact from the completed workflow.
 
 ## Technical details
-- Native Android app, Java
-- Android Gradle Plugin 8.5.2
-- Gradle 8.7
-- Java 17
-- minSdk 23 (Android 6.0+)
-- target/compile SDK 35
+- Native Android Java, single Activity, programmatic UI.
+- Android Gradle Plugin 8.5.2; Gradle 8.7; Java 17.
+- minSdk 23; compile/target SDK 35.
+- Progress stored locally with SharedPreferences.
+- Main learning content works offline. Device Text-to-Speech voice availability/language depends on Android settings.
 
-## Local build
-With Android SDK installed:
-```bash
-gradle assembleDebug
-```
-APK output:
-`app/build/outputs/apk/debug/app-debug.apk`
-
-## Notes
-This is a practice app, not an official school paper. The question set is based on the three topics in the school notice.
+## Important learning note
+This is a first integrated learning-game build, not a replacement for school teaching or pencil-and-paper practice. Writing practice is a finger-drawing pad; it does not automatically recognise handwriting or grade letter formation. Parents should continue short real-paper writing sessions with the child.
