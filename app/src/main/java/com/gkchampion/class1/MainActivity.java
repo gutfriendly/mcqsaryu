@@ -308,74 +308,149 @@ public class MainActivity extends Activity {
     }
 
 
-    // Gurukul Sabha: fully scripted, offline-first teacher/student discussion.
+
+    // Visual Gurukul Sabha: illustrated classroom, tappable students and animated apples.
     private void showGurukulSabha(int stage) {
         base();
-        addHero("🏛️ गुरुकुल की बाल सभा", "आज हम आमों से जोड़ना सीखेंगे • सुनो, सोचो और करके देखो!");
-        addCard("🌳 आज की सभा", "गुरुजी के सामने 5 बच्चे बैठे हैं। सबकी बारी आएगी और गलती करना भी सीखने का हिस्सा है।", 0xFFFFF1D9);
-        if (stage == 0) {
-            addCard("👳 गुरुजी", "बच्चो! मेरे पास 3 आम हैं। अगर 2 आम और मिल जाएँ, तो कुल कितने आम होंगे? पहले आरव बताओ।", 0xFFEAF3FF);
-            addStudentLine("🧒 आरव", "गुरुजी, मुझे लगता है 4 आम होंगे।", "पहला जवाब सुनो");
-            Button next = bigButton("▶️ आरव का जवाब सुनें", purple); content.addView(next, match());
-            next.setOnClickListener(v -> showGurukulSabha(1));
-        } else if (stage == 1) {
-            addStudentLine("🧒 आरव", "गुरुजी, मुझे लगता है 4 आम होंगे।", "आरव ने कोशिश की – बहुत अच्छा!");
-            addCard("👳 गुरुजी", "अच्छी कोशिश आरव! चलो, अब मीरा बताओ – क्या तुम कुछ अलग सोचती हो?", 0xFFEAF3FF);
-            addStudentLine("👧 मीरा", "3 के बाद 2 गिनेंगे – 4, 5! जवाब 5 आम है।", "मीरा ने सही समझा");
-            Button next = bigButton("▶️ गुरुजी से समझें", purple); content.addView(next, match());
-            next.setOnClickListener(v -> showGurukulSabha(2));
-        } else if (stage == 2) {
-            addStudentLine("👧 मीरा", "3 के बाद 2 गिनेंगे – 4, 5! जवाब 5 आम है।", "सही उत्तर");
-            addCard("👳 गुरुजी समझाते हैं", "मीरा ने सही बताया। जोड़ने का मतलब है – चीज़ों को एक साथ गिनना। आरव, तुम्हारा जवाब गलत था, लेकिन अब हम मिलकर समझेंगे।", 0xFFE7F7EB);
-            LinearLayout fruits = new LinearLayout(this); fruits.setGravity(Gravity.CENTER); fruits.setOrientation(LinearLayout.HORIZONTAL);
-            fruits.addView(label("🍎  🍎  🍎", 31, ink, true));
-            fruits.addView(label("  +  ", 24, purple, true));
-            fruits.addView(label("🍎  🍎", 31, ink, true));
-            content.addView(fruits, match());
-            addText("3 आम + 2 आम = 5 आम", 22, green, true, Gravity.CENTER);
-            Button next = bigButton("🙋 अब मेरी बारी!", pink); content.addView(next, match());
-            next.setOnClickListener(v -> showGurukulSabha(3));
-        } else if (stage == 3) {
-            addCard("🙋 गुरुजी पूछते हैं", "अब तुम्हारी बारी! यहाँ 4 आम हैं। 3 आम और आ गए। कुल कितने आम हुए? पहले आमों को गिनो।", 0xFFFFF1D9);
-            LinearLayout fruitRow = new LinearLayout(this); fruitRow.setGravity(Gravity.CENTER); fruitRow.setOrientation(LinearLayout.HORIZONTAL);
-            fruitRow.addView(label("🍎  🍎  🍎  🍎", 32, ink, true));
-            content.addView(fruitRow, match());
-            addText("और 3 आम जोड़ने के लिए नीचे दबाओ:", 16, muted, true, Gravity.CENTER);
-            LinearLayout added = new LinearLayout(this); added.setGravity(Gravity.CENTER); added.setOrientation(LinearLayout.HORIZONTAL);
-            content.addView(added, match());
-            final int[] count = {0};
-            Button addFruit = bigButton("＋ एक आम जोड़ो", sky); content.addView(addFruit, match());
-            addFruit.setOnClickListener(v -> {
-                if (count[0] < 3) { count[0]++; added.addView(label("🍎  ", 29, ink, true)); }
-                if (count[0] == 3) { addFruit.setText("तीन आम जुड़ गए! नीचे जवाब चुनो"); }
-            });
-            addGap(content, 10);
-            addText("अब कुल कितने आम हैं?", 19, ink, true, Gravity.CENTER);
-            for (int answer : new int[]{6,7,8}) {
-                Button choice = bigButton("" + answer + " आम", 0xFF8B5A35); content.addView(choice, match());
-                choice.setOnClickListener(v -> {
-                    if (answer == 7 && count[0] == 3) {
-                        progressStore.edit().putInt(selectedProfile + "_gurukul_stars", progressStore.getInt(selectedProfile + "_gurukul_stars",0)+3).apply();
-                        showGurukulSabha(4);
-                    } else {
-                        Toast.makeText(this, count[0] < 3 ? "पहले तीन आम जोड़कर देखो!" : "कोई बात नहीं, फिर से गिनो – 4 के बाद 5, 6, 7।", Toast.LENGTH_LONG).show();
-                        speak("कोई बात नहीं। फिर से गिनो।");
-                    }
-                });
-            }
-        } else {
-            addCard("🎉 शाबाश!", "तुमने 4 + 3 = 7 खुद करके सीखा। आज तुमने सिर्फ जवाब नहीं दिया, बल्कि गिनकर समझा भी!", 0xFFE7F7EB);
-            addText("⭐ +3 गुरुकुल सितारे", 20, green, true, Gravity.CENTER);
-            addCard("👳 गुरुजी की सीख", "गलती होने पर घबराना नहीं चाहिए। ध्यान से देखो, चीज़ों को गिनो और फिर कोशिश करो।", 0xFFEAF3FF);
-            Button again = bigButton("🔁 एक बार फिर सभा में चलें", purple); content.addView(again, match());
-            again.setOnClickListener(v -> showGurukulSabha(0));
-            Button home = bigButton("← अपनी पाठशाला में वापस", ink); content.addView(home, match());
-            home.setOnClickListener(v -> showLearningHome());
+        addHero("🏛️ गुरुकुल की बाल सभा", "किसी बच्चे पर टैप करो और उसका जवाब सुनो!");
+        GurukulScene scene = new GurukulScene(this);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(590));
+        content.addView(scene, lp);
+        Button back = bigButton("← अपनी पाठशाला में वापस", ink);
+        content.addView(back, match());
+        back.setOnClickListener(v -> showLearningHome());
+    }
+
+    private class GurukulScene extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private int phase = 0, added = 0, speaker = -1;
+        private String dialogue = "बच्चो! मेरे पास 3 सेब हैं। अगर 2 सेब और मिल जाएँ, तो कुल कितने होंगे? आरव, तुम बताओ।";
+        private String sub = "किसी बच्चे को जवाब देने के लिए टैप करो।";
+        private float appleBounce = 0f;
+        private long lastTap = 0;
+        private final int[] skin = {0xFFE9B58F,0xFFB97952,0xFFE5AE87,0xFFD99B75,0xFFC98965};
+        private final int[] shirts = {0xFF4F9CD6,0xFFE88DAD,0xFF65B78A,0xFFE6B44F,0xFF9A83D5};
+
+        GurukulScene(android.content.Context c) {
+            super(c);
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+            setFocusable(true);
         }
-        if (stage < 4) {
-            addGap(content, 12);
-            Button home = bigButton("← वापस", ink); content.addView(home, match());
-            home.setOnClickListener(v -> showLearningHome());
+
+        private void color(int c) { p.setColor(c); p.setStyle(Paint.Style.FILL); }
+        private void rr(Canvas c,float l,float t,float r,float b,float rad,int col) {
+            color(col); c.drawRoundRect(l,t,r,b,rad,rad,p);
+        }
+        private void txt(Canvas c,String s,float x,float y,float size,int col,boolean bold) {
+            color(col); p.setTextSize(size); p.setTypeface(bold?Typeface.create("sans-serif-rounded",Typeface.BOLD):Typeface.create("sans-serif",Typeface.NORMAL));
+            c.drawText(s,x,y,p);
+        }
+        private void center(Canvas c,String s,float x,float y,float size,int col,boolean bold) {
+            color(col); p.setTextSize(size); p.setTextAlign(Paint.Align.CENTER);
+            p.setTypeface(bold?Typeface.create("sans-serif-rounded",Typeface.BOLD):Typeface.DEFAULT);
+            c.drawText(s,x,y,p); p.setTextAlign(Paint.Align.LEFT);
+        }
+        private void apple(Canvas c,float x,float y,float size) {
+            color(0xFFE94B45); c.drawCircle(x-size*.22f,y,size*.30f,p); c.drawCircle(x+size*.22f,y,size*.30f,p);
+            color(0xFFCC302F); c.drawOval(x-size*.43f,y-size*.05f,x+size*.43f,y+size*.48f,p);
+            color(0xFF6B9D42); p.setStrokeWidth(size*.07f); c.drawLine(x,y-size*.32f,x+size*.05f,y-size*.57f,p);
+            color(0xFF63A94E); c.drawOval(x+size*.02f,y-size*.55f,x+size*.34f,y-size*.39f,p);
+            color(0xFFFFD5C7); c.drawCircle(x-size*.15f,y+size*.10f,size*.055f,p);
+        }
+        private void person(Canvas c,float x,float y,float scale,int idx,boolean guru,boolean active) {
+            c.save(); c.translate(x,y); c.scale(scale,scale);
+            // shadow and seated body
+            color(0x223A3020); c.drawOval(-62,115,62,137,p);
+            color(guru?0xFFB87935:shirts[idx]); c.drawRoundRect(-54,28,54,119,30,30,p);
+            color(guru?0xFF8A4D27:shirts[idx]); c.drawOval(-70,84,0,126,p); c.drawOval(0,84,70,126,p);
+            // neck and face
+            color(skin[idx]); c.drawRoundRect(-15,15,15,48,10,10,p); c.drawCircle(0,-22,43,p);
+            // hair / guru turban
+            color(guru?0xFF6A422C:0xFF30251F);
+            if(guru){ c.drawArc(-47,-65,47,5,180,180,false,p); color(0xFFFFD36C); c.drawOval(-43,-72,43,-42,p); }
+            else { c.drawArc(-45,-66,45,12,180,180,false,p); c.drawOval(-43,-60,43,-26,p); }
+            // ears, eyes, smile
+            color(skin[idx]); c.drawCircle(-42,-20,9,p); c.drawCircle(42,-20,9,p);
+            color(0xFF2D2926); c.drawCircle(-15,-22,4,p); c.drawCircle(15,-22,4,p);
+            color(0xFF8D453B); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3); c.drawArc(-14,-7,14,14,15,150,false,p); p.setStyle(Paint.Style.FILL);
+            if(guru){ color(0xFF6B442C); p.setStrokeWidth(7); c.drawLine(-10,0,10,0,p); }
+            if(active){ color(0xFFFFD84D); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(5); c.drawCircle(0,-22,53,p); p.setStyle(Paint.Style.FILL); }
+            c.restore();
+        }
+        private void bubble(Canvas c,String message) {
+            rr(c,35,28,865,270,28,0xFFFFFFFF);
+            color(0xFFFFFFFF); Path tail=new Path(); tail.moveTo(155,270); tail.lineTo(180,300); tail.lineTo(205,270); tail.close(); c.drawPath(tail,p);
+            txt(c,"गुरुजी की बात",62,72,27,0xFF87542B,true);
+            String[] words=message.split(" "); String line=""; int y=122;
+            for(String w:words){ String test=line.isEmpty()?w:line+" "+w;
+                if(p.measureText(test)>745){ txt(c,line,62,y,27,0xFF29364A,false); y+=43; line=w; }
+                else line=test;
+            }
+            if(!line.isEmpty()) txt(c,line,62,y,27,0xFF29364A,false);
+        }
+        @Override protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            float sx=getWidth()/900f, sy=getHeight()/1180f;
+            canvas.save(); canvas.scale(sx,sy);
+            // warm gurukul courtyard
+            color(0xFFFFE9BD); canvas.drawRect(0,0,900,1180,p);
+            color(0xFFB7D99A); canvas.drawRect(0,300,900,1180,p);
+            color(0xFF7AAB62); canvas.drawOval(-100,210,250,490,p);
+            color(0xFF8CC477); canvas.drawOval(650,220,1000,500,p);
+            rr(canvas,28,315,872,1115,42,0xFFE9C995);
+            rr(canvas,45,330,855,1095,35,0xFFF7E6C8);
+            bubble(canvas,dialogue);
+            // Guru on low teaching platform
+            rr(canvas,80,735,330,790,18,0xFF9B6539);
+            person(canvas,205,650,1.08f,0,true,speaker==0);
+            center(canvas,"गुरुजी",205,820,26,0xFF654126,true);
+            // five children in a semicircle
+            float[] xs={390,515,640,765,450};
+            float[] ys={690,690,690,690,900};
+            for(int i=0;i<4;i++) { person(canvas,xs[i],ys[i],.78f,i+1,false,speaker==i+1); center(canvas,new String[]{"आरव","मीरा","कबीर","गौरी"}[i],xs[i],805,22,0xFF49392B,true); }
+            person(canvas,650,900,.72f,4,false,speaker==5); center(canvas,"तुम्हारा दोस्त",650,1010,21,0xFF49392B,true);
+            // apples, drawn as actual objects
+            for(int i=0;i<3;i++) apple(canvas,390+i*66,470,48);
+            for(int i=0;i<added;i++) apple(canvas,390+(3+i)*66,470-(float)Math.sin(appleBounce+i)*12,48);
+            center(canvas,"3 सेब",455,540,23,0xFF6B4729,true);
+            if(phase>=3) {
+                rr(canvas,55,560,845,640,22,0xFFFFF9E9);
+                center(canvas,"सेबों को जोड़ो – हर टैप पर एक सेब आएगा",450,598,24,0xFF654126,true);
+                rr(canvas,585,565,815,630,22,0xFF4F9CD6);
+                center(canvas,"+ सेब जोड़ो",700,607,24,Color.WHITE,true);
+                if(added==2) {
+                    rr(canvas,285,645,615,710,18,0xFF4C9A68);
+                    center(canvas,"जवाब चुनो:  4     5     6",450,687,26,Color.WHITE,true);
+                }
+            }
+            if(phase>=4) {
+                rr(canvas,55,560,845,650,22,0xFFE6F6E8);
+                center(canvas,"शाबाश! 3 + 2 = 5 सेब 🍎",450,615,31,0xFF267447,true);
+            }
+            rr(canvas,45,1035,855,1148,25,0xFFFFFFFF);
+            center(canvas,sub,450,1080,24,0xFF38445A,true);
+            center(canvas,"बच्चों पर टैप करो • जवाब सुनो • सेब जोड़ो",450,1122,20,0xFF7B6A55,false);
+            canvas.restore();
+        }
+        @Override public boolean onTouchEvent(android.view.MotionEvent e) {
+            if(e.getAction()!=android.view.MotionEvent.ACTION_UP) return true;
+            float x=e.getX()*900f/getWidth(), y=e.getY()*1180f/getHeight();
+            if(phase==0 && y>560 && y<860 && x>320) {
+                if(x<455){ speaker=1; dialogue="गुरुजी, मुझे लगता है 4 सेब होंगे!"; sub="आरव ने जवाब दिया – अच्छी कोशिश! अब मीरा की बारी।"; phase=1; speak("गुरुji, mujhe lagta hai chaar seb honge"); }
+                else if(x<590){ speaker=2; dialogue="आरव, 3 के बाद 2 गिनो – 4, 5! कुल 5 सेब होंगे।"; sub="मीरा ने सही समझाया। अब गुरुजी समझाएँगे।"; phase=2; speak("Teen ke baad do gino. Chaar, paanch. Paanch seb."); }
+                else { speaker=3; dialogue="मैं भी सोचता हूँ – तीन में दो और जोड़ेंगे तो पाँच!"; sub="कबीर भी चर्चा में शामिल हुआ।"; phase=2; }
+            } else if(phase==2 && y>820) {
+                speaker=0; phase=3; dialogue="बहुत अच्छे बच्चो! जोड़ने का मतलब है चीज़ों को एक साथ गिनना। अब तुम करके दिखाओ।"; sub="नीले '+ सेब जोड़ो' बटन पर दो बार टैप करो।"; speak("Bahut achchhe bachcho. Jodne ka matlab hai cheezon ko ek saath ginna.");
+            } else if(phase==3 && y>550 && y<650 && x>570 && added<2) {
+                added++; appleBounce=System.currentTimeMillis()%1000/1000f*6.28f;
+                sub=added==2?"अब कुल सेब गिनो और 5 वाले जवाब पर टैप करो।":"एक सेब जुड़ गया! एक और जोड़ो।";
+                if(added==2) speak("Ab teen aur do seb ek saath gino.");
+                invalidate(); return true;
+            } else if(phase==3 && added==2 && y>640 && y<730) {
+                if(x>370 && x<535){ phase=4; speaker=0; dialogue="बिल्कुल सही! 3 सेब और 2 सेब मिलाकर 5 सेब होते हैं। तुमने खुद करके सीखा!"; sub="⭐ शाबाश! सभा पूरी हुई।"; progressStore.edit().putInt(selectedProfile+"_gurukul_stars",progressStore.getInt(selectedProfile+"_gurukul_stars",0)+3).apply(); speak("Shabash! Teen aur do mila kar paanch seb hote hain."); }
+                else { sub="कोई बात नहीं, एक-एक सेब गिनकर फिर कोशिश करो।"; speak("Koi baat nahi. Phir se gino."); }
+            } else if(phase==4) { phase=0; added=0; speaker=-1; dialogue="बच्चो! मेरे पास 3 सेब हैं। अगर 2 सेब और मिल जाएँ, तो कुल कितने होंगे? आरव, तुम बताओ।"; sub="किसी बच्चे को जवाब देने के लिए टैप करो।"; }
+            invalidate(); return true;
         }
     }
 
