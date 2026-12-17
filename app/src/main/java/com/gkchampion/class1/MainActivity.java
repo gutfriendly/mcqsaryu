@@ -234,7 +234,7 @@ public class MainActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(page);
 
-        TextView brand = label("🌈  LEARNING WORLD", 19, ink, true);
+        TextView brand = label("🏛️  GURUKUL • LEARNING SABHA", 19, ink, true);
         brand.setGravity(Gravity.CENTER);
         brand.setPadding(0, dp(17), 0, dp(14));
         root.addView(brand, new LinearLayout.LayoutParams(-1, -2));
@@ -279,6 +279,10 @@ public class MainActivity extends Activity {
         dailyBar.setMax(3); dailyBar.setProgress(Math.min(todayCount, 3));
         dailyBar.setProgressTintList(android.content.res.ColorStateList.valueOf(green));
         content.addView(dailyBar, new LinearLayout.LayoutParams(-1, dp(10))); addGap(content, 12);
+        Button gurukul = bigButton("🏛️  ENTER GURUKUL SABHA", 0xFF8B5A35);
+        content.addView(gurukul, match());
+        gurukul.setOnClickListener(v -> showGurukulSabha(0));
+        addGap(content, 14);
         Button daily = bigButton("🎁  PLAY TODAY'S MIXED QUEST", pink);
         content.addView(daily, match()); daily.setOnClickListener(v -> { currentModule = "Daily Quest"; playLearningGame("🎁 Daily Mixed Quest", buildDailyQuest()); });
         addGap(content, 12);
@@ -303,6 +307,85 @@ public class MainActivity extends Activity {
         content.addView(back, match()); back.setOnClickListener(v -> showHome());
     }
 
+
+    // Gurukul Sabha: fully scripted, offline-first teacher/student discussion.
+    private void showGurukulSabha(int stage) {
+        base();
+        addHero("🏛️ गुरुकुल की बाल सभा", "आज हम आमों से जोड़ना सीखेंगे • सुनो, सोचो और करके देखो!");
+        addCard("🌳 आज की सभा", "गुरुजी के सामने 5 बच्चे बैठे हैं। सबकी बारी आएगी और गलती करना भी सीखने का हिस्सा है।", 0xFFFFF1D9);
+        if (stage == 0) {
+            addCard("👳 गुरुजी", "बच्चो! मेरे पास 3 आम हैं। अगर 2 आम और मिल जाएँ, तो कुल कितने आम होंगे? पहले आरव बताओ।", 0xFFEAF3FF);
+            addStudentLine("🧒 आरव", "गुरुजी, मुझे लगता है 4 आम होंगे।", "पहला जवाब सुनो");
+            Button next = bigButton("▶️ आरव का जवाब सुनें", purple); content.addView(next, match());
+            next.setOnClickListener(v -> showGurukulSabha(1));
+        } else if (stage == 1) {
+            addStudentLine("🧒 आरव", "गुरुजी, मुझे लगता है 4 आम होंगे।", "आरव ने कोशिश की – बहुत अच्छा!");
+            addCard("👳 गुरुजी", "अच्छी कोशिश आरव! चलो, अब मीरा बताओ – क्या तुम कुछ अलग सोचती हो?", 0xFFEAF3FF);
+            addStudentLine("👧 मीरा", "3 के बाद 2 गिनेंगे – 4, 5! जवाब 5 आम है।", "मीरा ने सही समझा");
+            Button next = bigButton("▶️ गुरुजी से समझें", purple); content.addView(next, match());
+            next.setOnClickListener(v -> showGurukulSabha(2));
+        } else if (stage == 2) {
+            addStudentLine("👧 मीरा", "3 के बाद 2 गिनेंगे – 4, 5! जवाब 5 आम है।", "सही उत्तर");
+            addCard("👳 गुरुजी समझाते हैं", "मीरा ने सही बताया। जोड़ने का मतलब है – चीज़ों को एक साथ गिनना। आरव, तुम्हारा जवाब गलत था, लेकिन अब हम मिलकर समझेंगे।", 0xFFE7F7EB);
+            LinearLayout fruits = new LinearLayout(this); fruits.setGravity(Gravity.CENTER); fruits.setOrientation(LinearLayout.HORIZONTAL);
+            fruits.addView(label("🍎  🍎  🍎", 31, ink, true));
+            fruits.addView(label("  +  ", 24, purple, true));
+            fruits.addView(label("🍎  🍎", 31, ink, true));
+            content.addView(fruits, match());
+            addText("3 आम + 2 आम = 5 आम", 22, green, true, Gravity.CENTER);
+            Button next = bigButton("🙋 अब मेरी बारी!", pink); content.addView(next, match());
+            next.setOnClickListener(v -> showGurukulSabha(3));
+        } else if (stage == 3) {
+            addCard("🙋 गुरुजी पूछते हैं", "अब तुम्हारी बारी! यहाँ 4 आम हैं। 3 आम और आ गए। कुल कितने आम हुए? पहले आमों को गिनो।", 0xFFFFF1D9);
+            LinearLayout fruitRow = new LinearLayout(this); fruitRow.setGravity(Gravity.CENTER); fruitRow.setOrientation(LinearLayout.HORIZONTAL);
+            fruitRow.addView(label("🍎  🍎  🍎  🍎", 32, ink, true));
+            content.addView(fruitRow, match());
+            addText("और 3 आम जोड़ने के लिए नीचे दबाओ:", 16, muted, true, Gravity.CENTER);
+            LinearLayout added = new LinearLayout(this); added.setGravity(Gravity.CENTER); added.setOrientation(LinearLayout.HORIZONTAL);
+            content.addView(added, match());
+            final int[] count = {0};
+            Button addFruit = bigButton("＋ एक आम जोड़ो", sky); content.addView(addFruit, match());
+            addFruit.setOnClickListener(v -> {
+                if (count[0] < 3) { count[0]++; added.addView(label("🍎  ", 29, ink, true)); }
+                if (count[0] == 3) { addFruit.setText("तीन आम जुड़ गए! नीचे जवाब चुनो"); }
+            });
+            addGap(content, 10);
+            addText("अब कुल कितने आम हैं?", 19, ink, true, Gravity.CENTER);
+            for (int answer : new int[]{6,7,8}) {
+                Button choice = bigButton("" + answer + " आम", 0xFF8B5A35); content.addView(choice, match());
+                choice.setOnClickListener(v -> {
+                    if (answer == 7 && count[0] == 3) {
+                        progressStore.edit().putInt(selectedProfile + "_gurukul_stars", progressStore.getInt(selectedProfile + "_gurukul_stars",0)+3).apply();
+                        showGurukulSabha(4);
+                    } else {
+                        Toast.makeText(this, count[0] < 3 ? "पहले तीन आम जोड़कर देखो!" : "कोई बात नहीं, फिर से गिनो – 4 के बाद 5, 6, 7।", Toast.LENGTH_LONG).show();
+                        speak("कोई बात नहीं। फिर से गिनो।");
+                    }
+                });
+            }
+        } else {
+            addCard("🎉 शाबाश!", "तुमने 4 + 3 = 7 खुद करके सीखा। आज तुमने सिर्फ जवाब नहीं दिया, बल्कि गिनकर समझा भी!", 0xFFE7F7EB);
+            addText("⭐ +3 गुरुकुल सितारे", 20, green, true, Gravity.CENTER);
+            addCard("👳 गुरुजी की सीख", "गलती होने पर घबराना नहीं चाहिए। ध्यान से देखो, चीज़ों को गिनो और फिर कोशिश करो।", 0xFFEAF3FF);
+            Button again = bigButton("🔁 एक बार फिर सभा में चलें", purple); content.addView(again, match());
+            again.setOnClickListener(v -> showGurukulSabha(0));
+            Button home = bigButton("← अपनी पाठशाला में वापस", ink); content.addView(home, match());
+            home.setOnClickListener(v -> showLearningHome());
+        }
+        if (stage < 4) {
+            addGap(content, 12);
+            Button home = bigButton("← वापस", ink); content.addView(home, match());
+            home.setOnClickListener(v -> showLearningHome());
+        }
+    }
+
+    private void addStudentLine(String name, String dialogue, String note) {
+        LinearLayout box = cardBox(0xFFFFF8E8);
+        box.addView(label(name, 19, ink, true)); addGap(box, 5);
+        box.addView(label(dialogue, 17, ink, false)); addGap(box, 5);
+        box.addView(label(note, 13, muted, true));
+        content.addView(box, match()); addGap(content, 9);
+    }
 
     private void showParentProgress(){
         base(); addHero("Parent progress 📊", "Learning progress stays separate for each child.");
