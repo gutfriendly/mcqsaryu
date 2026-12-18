@@ -28,3 +28,10 @@ A native, offline-first educational game for two separate learner profiles:
 
 ## Important learning note
 This is a first integrated learning-game build, not a replacement for school teaching or pencil-and-paper practice. Writing practice is a finger-drawing pad; it does not automatically recognise handwriting or grade letter formation. Parents should continue short real-paper writing sessions with the child.
+
+
+## Twinkle — GK Level 3 update
+- Competition date shown in the app: 22 December 2026.
+- Topics: My Body, Festivals of India, Animal Baby Names, Important Days and Dates, National Symbols, Plants, Monuments of India, Our Houses, and Shapes.
+- The six newly added topics contain 10 MCQs each.
+- Harishri's separate UKG GK question path is unchanged.

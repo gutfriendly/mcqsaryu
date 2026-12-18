@@ -223,6 +223,73 @@ public class MainActivity extends Activity {
         add("Animal Baby Names","What is a baby cat called?",new String[]{"Kitten","Calf","Foal","Owlet"},0,"A baby cat is called a kitten.");
         add("Animal Baby Names","What is a baby horse called?",new String[]{"Foal","Cub","Gosling","Fry"},0,"A baby horse is called a foal.");
 
+        // Twinkle Class 1+ — Level 3 topics (22 December 2026)
+        add("Important Days and Dates","When is India's Independence Day celebrated?",new String[]{"15 August","26 January","2 October","14 November"},0,"India celebrates Independence Day on 15 August.");
+        add("Important Days and Dates","When is Republic Day celebrated in India?",new String[]{"15 August","26 January","5 September","1 May"},1,"Republic Day is celebrated on 26 January.");
+        add("Important Days and Dates","When is Children's Day celebrated in India?",new String[]{"14 November","5 June","2 October","21 June"},0,"Children's Day in India is celebrated on 14 November.");
+        add("Important Days and Dates","When is Teachers' Day celebrated in India?",new String[]{"5 September","14 November","26 January","15 August"},0,"Teachers' Day is celebrated on 5 September.");
+        add("Important Days and Dates","When do we celebrate Gandhi Jayanti?",new String[]{"2 October","15 August","26 January","25 December"},0,"Gandhi Jayanti is celebrated on 2 October.");
+        add("Important Days and Dates","World Environment Day is observed on which date?",new String[]{"5 June","22 April","21 June","1 December"},0,"World Environment Day is observed on 5 June.");
+        add("Important Days and Dates","When is International Yoga Day?",new String[]{"21 June","5 September","14 November","2 October"},0,"International Yoga Day is celebrated on 21 June.");
+        add("Important Days and Dates","Earth Day is celebrated on which date?",new String[]{"22 April","5 June","15 August","26 January"},0,"Earth Day is celebrated on 22 April.");
+        add("Important Days and Dates","When is Christmas celebrated?",new String[]{"25 December","1 January","14 November","2 October"},0,"Christmas is celebrated on 25 December.");
+        add("Important Days and Dates","Which day comes first in a new year?",new String[]{"1 January","31 December","15 August","26 January"},0,"The new year begins on 1 January.");
+
+        add("National Symbols","What is the national animal of India?",new String[]{"Tiger","Lion","Elephant","Deer"},0,"The Bengal tiger is India's national animal.");
+        add("National Symbols","What is the national bird of India?",new String[]{"Peacock","Parrot","Sparrow","Eagle"},0,"The Indian peacock is our national bird.");
+        add("National Symbols","What is the national flower of India?",new String[]{"Lotus","Rose","Sunflower","Jasmine"},0,"The lotus is India's national flower.");
+        add("National Symbols","What is the national anthem of India?",new String[]{"Jana Gana Mana","Vande Mataram","Saare Jahan Se Achha","Hum Honge Kamyab"},0,"Jana Gana Mana is India's national anthem.");
+        add("National Symbols","What is the national tree of India?",new String[]{"Banyan tree","Neem tree","Mango tree","Pine tree"},0,"The banyan tree is India's national tree.");
+        add("National Symbols","What is the national fruit of India?",new String[]{"Mango","Apple","Banana","Grapes"},0,"Mango is recognised as India's national fruit.");
+        add("National Symbols","Which colours are on the Indian national flag?",new String[]{"Saffron, white and green","Red, blue and yellow","Green, pink and black","Blue, white and red"},0,"The Indian flag has saffron, white and green with a navy-blue Ashoka Chakra.");
+        add("National Symbols","What is shown in the centre of the Indian flag?",new String[]{"Ashoka Chakra","A star","A flower","A lion"},0,"The navy-blue Ashoka Chakra is in the centre of the white band.");
+        add("National Symbols","What is India's national aquatic animal?",new String[]{"Ganges river dolphin","Blue whale","Crocodile","Turtle"},0,"The Ganges river dolphin is India's national aquatic animal.");
+        add("National Symbols","What is the national song of India?",new String[]{"Vande Mataram","Jana Gana Mana","Raghupati Raghav","Sare Jahan Se Achha"},0,"Vande Mataram is India's national song.");
+
+        add("Plants","Which part of a plant absorbs water from the soil?",new String[]{"Roots","Flowers","Fruits","Leaves"},0,"Roots absorb water and minerals from the soil.");
+        add("Plants","Which part of a plant usually makes food?",new String[]{"Leaves","Roots","Flowers","Seeds"},0,"Leaves make food for the plant using sunlight.");
+        add("Plants","Which part of a plant grows into a fruit?",new String[]{"Flower","Root","Stem","Thorn"},0,"After fertilisation, a flower can develop into a fruit.");
+        add("Plants","Which part holds a plant upright?",new String[]{"Stem","Petal","Fruit","Seed"},0,"The stem supports the plant and carries water.");
+        add("Plants","Which of these is a tree?",new String[]{"Mango","Rose","Mint","Grass"},0,"Mango is a fruit-bearing tree.");
+        add("Plants","Which plant grows well in a desert?",new String[]{"Cactus","Lotus","Fern","Rice"},0,"A cactus can store water and live in dry deserts.");
+        add("Plants","Which plant is known for its very large leaves that float on water?",new String[]{"Lotus","Cactus","Pine","Neem"},0,"Lotus leaves can float on the surface of water.");
+        add("Plants","What do plants need from the Sun to make food?",new String[]{"Sunlight","Sound","Moonlight only","Plastic"},0,"Plants use sunlight to make their food.");
+        add("Plants","Which of these is a seed?",new String[]{"Bean","Stone","Button","Pebble"},0,"A bean is a seed that can grow into a new plant.");
+        add("Plants","Which tree is famous for its hanging roots?",new String[]{"Banyan","Coconut","Pine","Apple"},0,"The banyan tree has hanging roots called aerial roots.");
+
+        add("Monuments of India","Where is the Taj Mahal?",new String[]{"Agra","Delhi","Jaipur","Mumbai"},0,"The Taj Mahal is in Agra, Uttar Pradesh.");
+        add("Monuments of India","Which monument is in New Delhi and honours soldiers?",new String[]{"India Gate","Taj Mahal","Hawa Mahal","Charminar"},0,"India Gate is a war memorial in New Delhi.");
+        add("Monuments of India","Which monument is famous for its red sandstone fort walls in Delhi?",new String[]{"Red Fort","Qutub Minar","Gateway of India","Sanchi Stupa"},0,"The Red Fort is a famous monument in Delhi.");
+        add("Monuments of India","Where is the Hawa Mahal located?",new String[]{"Jaipur","Agra","Kolkata","Chennai"},0,"Hawa Mahal is in Jaipur, Rajasthan.");
+        add("Monuments of India","Which tall tower is located in Delhi?",new String[]{"Qutub Minar","Charminar","Vijay Stambha","Leaning Tower"},0,"Qutub Minar is a famous tower in Delhi.");
+        add("Monuments of India","Where is the Gateway of India?",new String[]{"Mumbai","Delhi","Bhopal","Lucknow"},0,"The Gateway of India is in Mumbai, Maharashtra.");
+        add("Monuments of India","Which monument is famous for four minarets in Hyderabad?",new String[]{"Charminar","India Gate","Taj Mahal","Hawa Mahal"},0,"Charminar is a famous monument in Hyderabad.");
+        add("Monuments of India","The Sun Temple at Konark is in which state?",new String[]{"Odisha","Punjab","Kerala","Assam"},0,"The Konark Sun Temple is in Odisha.");
+        add("Monuments of India","Which famous monument was built by Shah Jahan in memory of Mumtaz Mahal?",new String[]{"Taj Mahal","Red Fort","India Gate","Qutub Minar"},0,"Shah Jahan built the Taj Mahal in memory of Mumtaz Mahal.");
+        add("Monuments of India","Where is the Golden Temple located?",new String[]{"Amritsar","Jaipur","Agra","Pune"},0,"The Golden Temple is in Amritsar, Punjab.");
+
+        add("Our Houses","What is a house made of ice called?",new String[]{"Igloo","Tent","Houseboat","Caravan"},0,"An igloo is a shelter made from blocks of snow or ice.");
+        add("Our Houses","What is a house that floats on water called?",new String[]{"Houseboat","Igloo","Hut","Apartment"},0,"A houseboat is a home or boat designed to float on water.");
+        add("Our Houses","Which house can be carried from place to place?",new String[]{"Caravan","Bungalow","Flat","Igloo"},0,"A caravan is a movable home.");
+        add("Our Houses","What is a temporary home made of cloth called?",new String[]{"Tent","Palace","Flat","Pucca house"},0,"A tent is a temporary shelter made with cloth or other materials.");
+        add("Our Houses","What do we call a strong house made with bricks and cement?",new String[]{"Pucca house","Kutcha house","Tent","Igloo"},0,"A pucca house is built with strong materials such as bricks and cement.");
+        add("Our Houses","What is a small simple house often made of mud called?",new String[]{"Kutcha house","Apartment","Bungalow","Houseboat"},0,"A kutcha house may be made with mud, straw or other local materials.");
+        add("Our Houses","Why do houses in snowy places often have sloping roofs?",new String[]{"So snow can slide off","To collect more snow","To make rooms dark","To stop doors opening"},0,"Sloping roofs help snow slide off instead of piling up.");
+        add("Our Houses","What is a home with many floors and flats called?",new String[]{"Apartment building","Tent","Hut","Igloo"},0,"An apartment building has many homes on different floors.");
+        add("Our Houses","What do we call a house built on raised poles in flood-prone areas?",new String[]{"Stilt house","Igloo","Houseboat","Caravan"},0,"Stilt houses are raised above the ground to help protect them from water.");
+        add("Our Houses","Which room is usually used for cooking?",new String[]{"Kitchen","Bedroom","Bathroom","Balcony"},0,"We cook food in the kitchen.");
+
+        add("Shapes","How many sides does a triangle have?",new String[]{"Three","Four","Five","Six"},0,"A triangle has three sides.");
+        add("Shapes","How many sides does a square have?",new String[]{"Four","Three","Five","Six"},0,"A square has four equal sides.");
+        add("Shapes","Which shape has no corners?",new String[]{"Circle","Square","Triangle","Rectangle"},0,"A circle has no corners.");
+        add("Shapes","How many sides does a rectangle have?",new String[]{"Four","Three","Five","Six"},0,"A rectangle has four sides.");
+        add("Shapes","Which 3D shape looks like a ball?",new String[]{"Sphere","Cube","Cone","Cylinder"},0,"A sphere is round like a ball.");
+        add("Shapes","Which shape has six equal square faces?",new String[]{"Cube","Cone","Sphere","Cylinder"},0,"A cube has six square faces.");
+        add("Shapes","Which shape looks like an ice-cream cone?",new String[]{"Cone","Cube","Sphere","Cylinder"},0,"A cone has a circular base and comes to a point.");
+        add("Shapes","How many corners does a rectangle have?",new String[]{"Four","Two","Three","Five"},0,"A rectangle has four corners.");
+        add("Shapes","Which shape is like the face of a dice?",new String[]{"Square","Circle","Triangle","Oval"},0,"Each face of a standard dice is a square.");
+        add("Shapes","Which shape is long and round like a tin can?",new String[]{"Cylinder","Cube","Cone","Pyramid"},0,"A cylinder has two circular flat ends and one curved surface.");
+
     }
 
     private void add(String t, String q, String[] o, int a, String e) {
@@ -234,7 +301,7 @@ public class MainActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(page);
 
-        TextView brand = label("🏛️  GURUKUL • LEARNING SABHA", 19, ink, true);
+        TextView brand = label("🌈  LEARNING WORLD", 19, ink, true);
         brand.setGravity(Gravity.CENTER);
         brand.setPadding(0, dp(17), 0, dp(14));
         root.addView(brand, new LinearLayout.LayoutParams(-1, -2));
@@ -279,10 +346,6 @@ public class MainActivity extends Activity {
         dailyBar.setMax(3); dailyBar.setProgress(Math.min(todayCount, 3));
         dailyBar.setProgressTintList(android.content.res.ColorStateList.valueOf(green));
         content.addView(dailyBar, new LinearLayout.LayoutParams(-1, dp(10))); addGap(content, 12);
-        Button gurukul = bigButton("🏛️  ENTER GURUKUL SABHA", 0xFF8B5A35);
-        content.addView(gurukul, match());
-        gurukul.setOnClickListener(v -> showGurukulSabha(0));
-        addGap(content, 14);
         Button daily = bigButton("🎁  PLAY TODAY'S MIXED QUEST", pink);
         content.addView(daily, match()); daily.setOnClickListener(v -> { currentModule = "Daily Quest"; playLearningGame("🎁 Daily Mixed Quest", buildDailyQuest()); });
         addGap(content, 12);
@@ -307,160 +370,6 @@ public class MainActivity extends Activity {
         content.addView(back, match()); back.setOnClickListener(v -> showHome());
     }
 
-
-
-    // Visual Gurukul Sabha: illustrated classroom, tappable students and animated apples.
-    private void showGurukulSabha(int stage) {
-        base();
-        addHero("🏛️ गुरुकुल की बाल सभा", "किसी बच्चे पर टैप करो और उसका जवाब सुनो!");
-        GurukulScene scene = new GurukulScene(this);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(590));
-        content.addView(scene, lp);
-        Button back = bigButton("← अपनी पाठशाला में वापस", ink);
-        content.addView(back, match());
-        back.setOnClickListener(v -> showLearningHome());
-    }
-
-    private class GurukulScene extends View {
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private int phase = 0, added = 0, speaker = -1;
-        private String dialogue = "बच्चो! मेरे पास 3 सेब हैं। अगर 2 सेब और मिल जाएँ, तो कुल कितने होंगे? आरव, तुम बताओ।";
-        private String sub = "किसी बच्चे को जवाब देने के लिए टैप करो।";
-        private float appleBounce = 0f;
-        private long lastTap = 0;
-        private final int[] skin = {0xFFE9B58F,0xFFB97952,0xFFE5AE87,0xFFD99B75,0xFFC98965};
-        private final int[] shirts = {0xFF4F9CD6,0xFFE88DAD,0xFF65B78A,0xFFE6B44F,0xFF9A83D5};
-
-        GurukulScene(android.content.Context c) {
-            super(c);
-            setLayerType(View.LAYER_TYPE_SOFTWARE, null);
-            setFocusable(true);
-        }
-
-        private void color(int c) { p.setColor(c); p.setStyle(Paint.Style.FILL); }
-        private void rr(Canvas c,float l,float t,float r,float b,float rad,int col) {
-            color(col); c.drawRoundRect(l,t,r,b,rad,rad,p);
-        }
-        private void txt(Canvas c,String s,float x,float y,float size,int col,boolean bold) {
-            color(col); p.setTextSize(size); p.setTypeface(bold?Typeface.create("sans-serif-rounded",Typeface.BOLD):Typeface.create("sans-serif",Typeface.NORMAL));
-            c.drawText(s,x,y,p);
-        }
-        private void center(Canvas c,String s,float x,float y,float size,int col,boolean bold) {
-            color(col); p.setTextSize(size); p.setTextAlign(Paint.Align.CENTER);
-            p.setTypeface(bold?Typeface.create("sans-serif-rounded",Typeface.BOLD):Typeface.DEFAULT);
-            c.drawText(s,x,y,p); p.setTextAlign(Paint.Align.LEFT);
-        }
-        private void apple(Canvas c,float x,float y,float size) {
-            color(0xFFE94B45); c.drawCircle(x-size*.22f,y,size*.30f,p); c.drawCircle(x+size*.22f,y,size*.30f,p);
-            color(0xFFCC302F); c.drawOval(x-size*.43f,y-size*.05f,x+size*.43f,y+size*.48f,p);
-            color(0xFF6B9D42); p.setStrokeWidth(size*.07f); c.drawLine(x,y-size*.32f,x+size*.05f,y-size*.57f,p);
-            color(0xFF63A94E); c.drawOval(x+size*.02f,y-size*.55f,x+size*.34f,y-size*.39f,p);
-            color(0xFFFFD5C7); c.drawCircle(x-size*.15f,y+size*.10f,size*.055f,p);
-        }
-        private void person(Canvas c,float x,float y,float scale,int idx,boolean guru,boolean active) {
-            c.save(); c.translate(x,y); c.scale(scale,scale);
-            // shadow and seated body
-            color(0x223A3020); c.drawOval(-62,115,62,137,p);
-            color(guru?0xFFB87935:shirts[idx]); c.drawRoundRect(-54,28,54,119,30,30,p);
-            color(guru?0xFF8A4D27:shirts[idx]); c.drawOval(-70,84,0,126,p); c.drawOval(0,84,70,126,p);
-            // neck and face
-            color(skin[idx]); c.drawRoundRect(-15,15,15,48,10,10,p); c.drawCircle(0,-22,43,p);
-            // hair / guru turban
-            color(guru?0xFF6A422C:0xFF30251F);
-            if(guru){ c.drawArc(-47,-65,47,5,180,180,false,p); color(0xFFFFD36C); c.drawOval(-43,-72,43,-42,p); }
-            else { c.drawArc(-45,-66,45,12,180,180,false,p); c.drawOval(-43,-60,43,-26,p); }
-            // ears, eyes, smile
-            color(skin[idx]); c.drawCircle(-42,-20,9,p); c.drawCircle(42,-20,9,p);
-            color(0xFF2D2926); c.drawCircle(-15,-22,4,p); c.drawCircle(15,-22,4,p);
-            color(0xFF8D453B); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3); c.drawArc(-14,-7,14,14,15,150,false,p); p.setStyle(Paint.Style.FILL);
-            if(guru){ color(0xFF6B442C); p.setStrokeWidth(7); c.drawLine(-10,0,10,0,p); }
-            if(active){ color(0xFFFFD84D); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(5); c.drawCircle(0,-22,53,p); p.setStyle(Paint.Style.FILL); }
-            c.restore();
-        }
-        private void bubble(Canvas c,String message) {
-            rr(c,35,28,865,270,28,0xFFFFFFFF);
-            color(0xFFFFFFFF); Path tail=new Path(); tail.moveTo(155,270); tail.lineTo(180,300); tail.lineTo(205,270); tail.close(); c.drawPath(tail,p);
-            txt(c,"गुरुजी की बात",62,72,27,0xFF87542B,true);
-            String[] words=message.split(" "); String line=""; int y=122;
-            for(String w:words){ String test=line.isEmpty()?w:line+" "+w;
-                if(p.measureText(test)>745){ txt(c,line,62,y,27,0xFF29364A,false); y+=43; line=w; }
-                else line=test;
-            }
-            if(!line.isEmpty()) txt(c,line,62,y,27,0xFF29364A,false);
-        }
-        @Override protected void onDraw(Canvas canvas) {
-            super.onDraw(canvas);
-            float sx=getWidth()/900f, sy=getHeight()/1180f;
-            canvas.save(); canvas.scale(sx,sy);
-            // warm gurukul courtyard
-            color(0xFFFFE9BD); canvas.drawRect(0,0,900,1180,p);
-            color(0xFFB7D99A); canvas.drawRect(0,300,900,1180,p);
-            color(0xFF7AAB62); canvas.drawOval(-100,210,250,490,p);
-            color(0xFF8CC477); canvas.drawOval(650,220,1000,500,p);
-            rr(canvas,28,315,872,1115,42,0xFFE9C995);
-            rr(canvas,45,330,855,1095,35,0xFFF7E6C8);
-            bubble(canvas,dialogue);
-            // Guru on low teaching platform
-            rr(canvas,80,735,330,790,18,0xFF9B6539);
-            person(canvas,205,650,1.08f,0,true,speaker==0);
-            center(canvas,"गुरुजी",205,820,26,0xFF654126,true);
-            // five children in a semicircle
-            float[] xs={390,515,640,765,450};
-            float[] ys={690,690,690,690,900};
-            for(int i=0;i<4;i++) { person(canvas,xs[i],ys[i],.78f,i+1,false,speaker==i+1); center(canvas,new String[]{"आरव","मीरा","कबीर","गौरी"}[i],xs[i],805,22,0xFF49392B,true); }
-            person(canvas,650,900,.72f,4,false,speaker==5); center(canvas,"तुम्हारा दोस्त",650,1010,21,0xFF49392B,true);
-            // apples, drawn as actual objects
-            for(int i=0;i<3;i++) apple(canvas,390+i*66,470,48);
-            for(int i=0;i<added;i++) apple(canvas,390+(3+i)*66,470-(float)Math.sin(appleBounce+i)*12,48);
-            center(canvas,"3 सेब",455,540,23,0xFF6B4729,true);
-            if(phase>=3) {
-                rr(canvas,55,560,845,640,22,0xFFFFF9E9);
-                center(canvas,"सेबों को जोड़ो – हर टैप पर एक सेब आएगा",450,598,24,0xFF654126,true);
-                rr(canvas,585,565,815,630,22,0xFF4F9CD6);
-                center(canvas,"+ सेब जोड़ो",700,607,24,Color.WHITE,true);
-                if(added==2) {
-                    rr(canvas,285,645,615,710,18,0xFF4C9A68);
-                    center(canvas,"जवाब चुनो:  4     5     6",450,687,26,Color.WHITE,true);
-                }
-            }
-            if(phase>=4) {
-                rr(canvas,55,560,845,650,22,0xFFE6F6E8);
-                center(canvas,"शाबाश! 3 + 2 = 5 सेब 🍎",450,615,31,0xFF267447,true);
-            }
-            rr(canvas,45,1035,855,1148,25,0xFFFFFFFF);
-            center(canvas,sub,450,1080,24,0xFF38445A,true);
-            center(canvas,"बच्चों पर टैप करो • जवाब सुनो • सेब जोड़ो",450,1122,20,0xFF7B6A55,false);
-            canvas.restore();
-        }
-        @Override public boolean onTouchEvent(android.view.MotionEvent e) {
-            if(e.getAction()!=android.view.MotionEvent.ACTION_UP) return true;
-            float x=e.getX()*900f/getWidth(), y=e.getY()*1180f/getHeight();
-            if(phase==0 && y>560 && y<860 && x>320) {
-                if(x<455){ speaker=1; dialogue="गुरुजी, मुझे लगता है 4 सेब होंगे!"; sub="आरव ने जवाब दिया – अच्छी कोशिश! अब मीरा की बारी।"; phase=1; speak("गुरुji, mujhe lagta hai chaar seb honge"); }
-                else if(x<590){ speaker=2; dialogue="आरव, 3 के बाद 2 गिनो – 4, 5! कुल 5 सेब होंगे।"; sub="मीरा ने सही समझाया। अब गुरुजी समझाएँगे।"; phase=2; speak("Teen ke baad do gino. Chaar, paanch. Paanch seb."); }
-                else { speaker=3; dialogue="मैं भी सोचता हूँ – तीन में दो और जोड़ेंगे तो पाँच!"; sub="कबीर भी चर्चा में शामिल हुआ।"; phase=2; }
-            } else if(phase==2 && y>820) {
-                speaker=0; phase=3; dialogue="बहुत अच्छे बच्चो! जोड़ने का मतलब है चीज़ों को एक साथ गिनना। अब तुम करके दिखाओ।"; sub="नीले '+ सेब जोड़ो' बटन पर दो बार टैप करो।"; speak("Bahut achchhe bachcho. Jodne ka matlab hai cheezon ko ek saath ginna.");
-            } else if(phase==3 && y>550 && y<650 && x>570 && added<2) {
-                added++; appleBounce=System.currentTimeMillis()%1000/1000f*6.28f;
-                sub=added==2?"अब कुल सेब गिनो और 5 वाले जवाब पर टैप करो।":"एक सेब जुड़ गया! एक और जोड़ो।";
-                if(added==2) speak("Ab teen aur do seb ek saath gino.");
-                invalidate(); return true;
-            } else if(phase==3 && added==2 && y>640 && y<730) {
-                if(x>370 && x<535){ phase=4; speaker=0; dialogue="बिल्कुल सही! 3 सेब और 2 सेब मिलाकर 5 सेब होते हैं। तुमने खुद करके सीखा!"; sub="⭐ शाबाश! सभा पूरी हुई।"; progressStore.edit().putInt(selectedProfile+"_gurukul_stars",progressStore.getInt(selectedProfile+"_gurukul_stars",0)+3).apply(); speak("Shabash! Teen aur do mila kar paanch seb hote hain."); }
-                else { sub="कोई बात नहीं, एक-एक सेब गिनकर फिर कोशिश करो।"; speak("Koi baat nahi. Phir se gino."); }
-            } else if(phase==4) { phase=0; added=0; speaker=-1; dialogue="बच्चो! मेरे पास 3 सेब हैं। अगर 2 सेब और मिल जाएँ, तो कुल कितने होंगे? आरव, तुम बताओ।"; sub="किसी बच्चे को जवाब देने के लिए टैप करो।"; }
-            invalidate(); return true;
-        }
-    }
-
-    private void addStudentLine(String name, String dialogue, String note) {
-        LinearLayout box = cardBox(0xFFFFF8E8);
-        box.addView(label(name, 19, ink, true)); addGap(box, 5);
-        box.addView(label(dialogue, 17, ink, false)); addGap(box, 5);
-        box.addView(label(note, 13, muted, true));
-        content.addView(box, match()); addGap(content, 9);
-    }
 
     private void showParentProgress(){
         base(); addHero("Parent progress 📊", "Learning progress stays separate for each child.");
@@ -814,6 +723,13 @@ public class MainActivity extends Activity {
             topicCard("🪔 Festivals of India", "Festival questions", "Festivals of India", 0xFFFFF3E8);
             topicCard("💖 My Body", "Learn about our body", "My Body", 0xFFFFEFF5);
             topicCard("🐣 Animal Baby Names", "Discover animal families", "Animal Baby Names", 0xFFEFFFF7);
+            addHero("🏆 LEVEL 3 • 22 DECEMBER 2026", "Six new topics added for Twinkle's GK competition!");
+            topicCard("📅 Important Days and Dates", "National and world days", "Important Days and Dates", 0xFFEAF4FF);
+            topicCard("🇮🇳 National Symbols", "Know India's national symbols", "National Symbols", 0xFFFFF6E5);
+            topicCard("🌱 Plants", "Parts of plants and nature", "Plants", 0xFFEFFFF0);
+            topicCard("🏛️ Monuments of India", "Famous places and monuments", "Monuments of India", 0xFFF3EEFF);
+            topicCard("🏠 Our Houses", "Different kinds of homes", "Our Houses", 0xFFFFF0F2);
+            topicCard("🔷 Shapes", "2D and 3D shapes", "Shapes", 0xFFEAFBFA);
             Button all=bigButton("🌟 MIXED GK ADVENTURE",purple);content.addView(all,match());all.setOnClickListener(v->startAll());
         }
         Button back=bigButton("← LEARNING WORLD",ink);content.addView(back,match());back.setOnClickListener(v->showLearningHome());
