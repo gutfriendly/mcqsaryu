@@ -148,16 +148,15 @@ public class MainActivity extends Activity {
         add("Festivals of India","Which festival is celebrated in spring with yellow clothes in Punjab?",new String[]{"Basant Panchami","Onam","Christmas","Eid"},0,"Basant Panchami welcomes spring and is associated with yellow.");
         add("Festivals of India","Which festival is also called the festival of harvest in Kerala?",new String[]{"Onam","Holi","Diwali","Lohri"},0,"Onam is a harvest festival of Kerala.");
         add("Festivals of India","Which festival includes the worship of Goddess Saraswati?",new String[]{"Basant Panchami","Eid","Christmas","Lohri"},0,"Goddess Saraswati is worshipped on Basant Panchami.");
-        add("Festivals of India","Which festival is celebrated with a nine-night dance called Garba?",new String[]{"Navratri","Pongal","Eid","Christmas"},0,"Garba is a popular dance during Navratri in Gujarat.");
-        add("Festivals of India","Which festival celebrates the victory of Goddess Durga over Mahishasura?",new String[]{"Durga Puja","Lohri","Baisakhi","Pongal"},0,"Durga Puja celebrates Goddess Durga's victory over evil.");
-        add("Festivals of India","Which festival is celebrated by decorating hands with mehndi before Eid?",new String[]{"Eid","Christmas","Bihu","Pongal"},0,"Many people apply mehndi as part of Eid celebrations.");
-        add("Festivals of India","Which festival is celebrated with a special meal called sewaiyan in many homes?",new String[]{"Eid-ul-Fitr","Holi","Lohri","Onam"},0,"Sewaiyan is a popular sweet dish during Eid-ul-Fitr.");
-        add("Festivals of India","Which festival is celebrated in Maharashtra with public Ganesh idols?",new String[]{"Ganesh Chaturthi","Baisakhi","Onam","Bihu"},0,"Ganesh Chaturthi is widely celebrated in Maharashtra.");
-        add("Festivals of India","Which festival is celebrated with bonfires to mark the end of winter in North India?",new String[]{"Lohri","Easter","Onam","Navroz"},0,"Lohri is celebrated around the winter harvest season.");
-        add("Festivals of India","Which festival is celebrated by Christians to remember the resurrection of Jesus?",new String[]{"Easter","Diwali","Holi","Pongal"},0,"Easter celebrates the resurrection of Jesus Christ.");
-        add("Festivals of India","Which festival is known for the famous Mysuru procession?",new String[]{"Mysuru Dasara","Lohri","Eid","Bihu"},0,"Mysuru Dasara is known for its grand procession.");
-        add("Festivals of India","Which festival is celebrated in Gujarat with kite flying on 14 January?",new String[]{"Uttarayan","Onam","Christmas","Eid"},0,"Uttarayan is Gujarat's popular kite-flying festival.");
-        add("Festivals of India","Which festival is celebrated with a large community feast called langar at many gurdwaras?",new String[]{"Gurpurab","Holi","Pongal","Christmas"},0,"Gurpurab commemorates Sikh Gurus and includes community service and langar.");
+
+
+
+
+
+
+
+
+
 
         // Additional My Body questions (40 total in this topic)
         add("My Body","Which body part helps us hear sounds?",new String[]{"Ears","Eyes","Nose","Hands"},0,"We hear sounds with our ears.");
@@ -180,16 +179,15 @@ public class MainActivity extends Activity {
         add("My Body","Which body part is at the end of each leg?",new String[]{"Foot","Hand","Elbow","Neck"},0,"A foot is at the end of each leg.");
         add("My Body","Which body part connects the hand to the arm?",new String[]{"Wrist","Ankle","Knee","Neck"},0,"The wrist connects the hand to the arm.");
         add("My Body","Which body part connects the foot to the leg?",new String[]{"Ankle","Wrist","Elbow","Shoulder"},0,"The ankle connects the foot to the leg.");
-        add("My Body","Which organ helps clean the air we breathe?",new String[]{"Nose","Teeth","Knee","Fingers"},0,"The nose filters, warms and moistens the air we breathe.");
-        add("My Body","Which body part has nails?",new String[]{"Fingers and toes","Ears only","Nose only","Elbows only"},0,"We have nails on our fingers and toes.");
-        add("My Body","Which part of the body helps us balance while standing?",new String[]{"Inner ears","Teeth","Tongue","Hair"},0,"The inner ears help our body keep balance.");
-        add("My Body","What carries blood around the body?",new String[]{"Blood vessels","Food pipe","Windpipe","Bones"},0,"Blood vessels carry blood throughout the body.");
-        add("My Body","Which tube carries food from the mouth to the stomach?",new String[]{"Food pipe","Windpipe","Blood vessel","Nerve"},0,"The food pipe carries swallowed food to the stomach.");
-        add("My Body","Which tube carries air towards the lungs?",new String[]{"Windpipe","Food pipe","Food tube","Blood vessel"},0,"The windpipe carries air towards the lungs.");
-        add("My Body","Which part of the body helps us bend our arm?",new String[]{"Elbow joint","Ankle joint","Knee cap","Jaw"},0,"The elbow joint lets the arm bend.");
-        add("My Body","Which body part helps us taste sweet or salty food?",new String[]{"Tongue","Ear","Skin","Hair"},0,"The tongue helps us taste different flavours.");
-        add("My Body","What should we use to brush our teeth?",new String[]{"Toothbrush","Hairbrush","Comb","Towel"},0,"A toothbrush is used to clean our teeth.");
-        add("My Body","How many legs does a healthy human usually have?",new String[]{"Two","One","Three","Four"},0,"A human usually has two legs.");
+
+
+
+
+
+
+
+
+
 
         // Additional Animal Baby Names questions (40 total in this topic)
         add("Animal Baby Names","What is a baby sheep called?",new String[]{"Lamb","Calf","Foal","Cub"},0,"A baby sheep is called a lamb.");
@@ -212,16 +210,15 @@ public class MainActivity extends Activity {
         add("Animal Baby Names","What is a baby swan called?",new String[]{"Cygnet","Chick","Calf","Cub"},0,"A baby swan is called a cygnet.");
         add("Animal Baby Names","What is a baby fish called?",new String[]{"Fry","Foal","Puppy","Kid"},0,"A very young fish is called a fry.");
         add("Animal Baby Names","What is a baby insect called after it hatches from an egg?",new String[]{"Larva","Calf","Foal","Cub"},0,"Many insects hatch from eggs as larvae.");
-        add("Animal Baby Names","What is a baby giraffe called?",new String[]{"Calf","Lamb","Chick","Kitten"},0,"A baby giraffe is called a calf.");
-        add("Animal Baby Names","What is a baby zebra called?",new String[]{"Foal","Cub","Piglet","Gosling"},0,"A baby zebra is called a foal.");
-        add("Animal Baby Names","What is a baby camel's name?",new String[]{"Calf","Joey","Chick","Fawn"},0,"A young camel is called a calf.");
-        add("Animal Baby Names","What is a baby leopard called?",new String[]{"Cub","Lamb","Foal","Duckling"},0,"A baby leopard is called a cub.");
-        add("Animal Baby Names","What is a baby tiger called?",new String[]{"Cub","Calf","Kit","Chick"},0,"A baby tiger is called a cub.");
-        add("Animal Baby Names","What is a baby squirrel called?",new String[]{"Kit","Foal","Gosling","Calf"},0,"A baby squirrel is called a kit or kitten.");
-        add("Animal Baby Names","What is a baby seal called?",new String[]{"Pup","Lamb","Chick","Joey"},0,"A baby seal is called a pup.");
-        add("Animal Baby Names","What is a baby dog called?",new String[]{"Puppy","Piglet","Fawn","Cygnet"},0,"A baby dog is called a puppy.");
-        add("Animal Baby Names","What is a baby cat called?",new String[]{"Kitten","Calf","Foal","Owlet"},0,"A baby cat is called a kitten.");
-        add("Animal Baby Names","What is a baby horse called?",new String[]{"Foal","Cub","Gosling","Fry"},0,"A baby horse is called a foal.");
+
+
+
+
+
+
+
+
+
 
         // Twinkle Class 1+ — Level 3 topics (22 December 2026)
         add("Important Days and Dates","When is India's Independence Day celebrated?",new String[]{"15 August","26 January","2 October","14 November"},0,"India celebrates Independence Day on 15 August.");
@@ -290,6 +287,128 @@ public class MainActivity extends Activity {
         add("Shapes","Which shape is like the face of a dice?",new String[]{"Square","Circle","Triangle","Oval"},0,"Each face of a standard dice is a square.");
         add("Shapes","Which shape is long and round like a tin can?",new String[]{"Cylinder","Cube","Cone","Pyramid"},0,"A cylinder has two circular flat ends and one curved surface.");
 
+
+        // Extra Level 3 bank: 30 questions per Twinkle topic.
+        add("Important Days and Dates","Which day is observed as World Water Day?",new String[]{"22 March","5 June","21 June","1 May"},0,"World Water Day is observed on 22 March.");
+        add("Important Days and Dates","When is World Health Day?",new String[]{"7 April","1 January","10 December","8 March"},0,"World Health Day is observed on 7 April.");
+        add("Important Days and Dates","Which date is International Women's Day?",new String[]{"8 March","5 September","14 November","22 April"},0,"International Women's Day is observed on 8 March.");
+        add("Important Days and Dates","When is National Science Day celebrated in India?",new String[]{"28 February","15 August","26 January","5 June"},0,"National Science Day is celebrated on 28 February.");
+        add("Important Days and Dates","Which day is World Teachers' Day?",new String[]{"5 October","5 September","14 November","1 December"},0,"World Teachers' Day is observed on 5 October.");
+        add("Important Days and Dates","When is World AIDS Day?",new String[]{"1 December","1 January","8 March","22 March"},0,"World AIDS Day is observed on 1 December.");
+        add("Important Days and Dates","Which date is International Literacy Day?",new String[]{"8 September","21 June","7 April","10 December"},0,"International Literacy Day is observed on 8 September.");
+        add("Important Days and Dates","When is National Youth Day in India?",new String[]{"12 January","26 January","15 August","14 November"},0,"National Youth Day is celebrated on 12 January.");
+        add("Important Days and Dates","Which day is World Food Day?",new String[]{"16 October","5 June","22 April","1 May"},0,"World Food Day is observed on 16 October.");
+        add("Important Days and Dates","When is National Sports Day in India?",new String[]{"29 August","15 August","26 January","1 January"},0,"National Sports Day is celebrated on 29 August.");
+        add("Important Days and Dates","Which date is Constitution Day in India?",new String[]{"26 November","26 January","15 August","2 October"},0,"Constitution Day is observed on 26 November.");
+        add("Important Days and Dates","Which day is World Bicycle Day?",new String[]{"3 June","22 March","11 July","16 October"},0,"World Bicycle Day is observed on 3 June.");
+        add("Important Days and Dates","When is World Environment Day?",new String[]{"5 June","5 July","15 August","26 January"},0,"World Environment Day is observed on 5 June.");
+        add("Important Days and Dates","Which day is Children's Day in India?",new String[]{"14 November","20 November","5 September","2 October"},0,"India celebrates Children's Day on 14 November.");
+        add("Important Days and Dates","When is Gandhi Jayanti?",new String[]{"2 October","14 November","5 September","15 August"},0,"Gandhi Jayanti is celebrated on 2 October.");
+        add("Important Days and Dates","Which date begins a new calendar year?",new String[]{"1 January","31 December","25 December","14 April"},0,"A new calendar year begins on 1 January.");
+        add("Important Days and Dates","When is International Yoga Day?",new String[]{"21 June","5 June","8 March","7 April"},0,"International Yoga Day is celebrated on 21 June.");
+        add("Important Days and Dates","Which date is Earth Day?",new String[]{"22 April","5 June","15 August","26 January"},0,"Earth Day is celebrated on 22 April.");
+        add("Important Days and Dates","When is Teachers' Day celebrated in India?",new String[]{"5 September","5 October","14 November","2 October"},0,"Teachers' Day in India is celebrated on 5 September.");
+        add("Important Days and Dates","Which day is observed as World Population Day?",new String[]{"11 July","1 May","16 November","2 October"},0,"World Population Day is observed on 11 July.");
+        add("National Symbols","Which animal appears on India's State Emblem?",new String[]{"Four lions","Tiger","Elephant","Horse"},0,"The State Emblem is adapted from Ashoka's Lion Capital.");
+        add("National Symbols","What is India's national river?",new String[]{"Ganga","Yamuna","Godavari","Narmada"},0,"The Ganga is India's national river.");
+        add("National Symbols","India's national calendar is based on which era?",new String[]{"Saka Era","Vikram Samvat","Gregorian only","Hijri Era"},0,"India's national calendar is based on the Saka Era.");
+        add("National Symbols","What is the motto below India's State Emblem?",new String[]{"Satyameva Jayate","Jai Hind","Vande Mataram","Unity in Diversity"},0,"Satyameva Jayate means Truth Alone Triumphs.");
+        add("National Symbols","Which is India's national bird?",new String[]{"Indian peacock","Parrot","Swan","Eagle"},0,"The Indian peacock is the national bird.");
+        add("National Symbols","Which is India's national flower?",new String[]{"Lotus","Rose","Marigold","Jasmine"},0,"The lotus is India's national flower.");
+        add("National Symbols","Which is India's national tree?",new String[]{"Banyan","Neem","Peepal","Mango"},0,"The banyan is India's national tree.");
+        add("National Symbols","Which is India's national animal?",new String[]{"Bengal tiger","Asiatic lion","Elephant","Leopard"},0,"The Bengal tiger is India's national animal.");
+        add("National Symbols","What is India's national aquatic animal?",new String[]{"Ganges river dolphin","Blue whale","Sea turtle","Crocodile"},0,"The Ganges river dolphin is India's national aquatic animal.");
+        add("National Symbols","What is India's national song?",new String[]{"Vande Mataram","Jana Gana Mana","Sare Jahan Se Achha","Ae Mere Watan"},0,"Vande Mataram is India's national song.");
+        add("National Symbols","What is India's national anthem?",new String[]{"Jana Gana Mana","Vande Mataram","Sare Jahan Se Achha","Raghupati Raghav"},0,"Jana Gana Mana is India's national anthem.");
+        add("National Symbols","Which colour is at the top of India's flag?",new String[]{"Saffron","White","Green","Blue"},0,"The top band of India's flag is saffron.");
+        add("National Symbols","What is the colour of the Ashoka Chakra?",new String[]{"Navy blue","Red","Green","Yellow"},0,"The Ashoka Chakra is navy blue.");
+        add("National Symbols","How many spokes are in the Ashoka Chakra?",new String[]{"24","12","18","30"},0,"The Ashoka Chakra has 24 spokes.");
+        add("National Symbols","Which fruit is recognised as India's national fruit?",new String[]{"Mango","Apple","Banana","Orange"},0,"Mango is recognised as India's national fruit.");
+        add("National Symbols","What does the white band of the flag stand for?",new String[]{"Peace and truth","Only farming","The sea","Mountains"},0,"The white band is associated with peace and truth.");
+        add("National Symbols","What does the green band of the flag represent?",new String[]{"Growth and auspiciousness","Snow","Fire","Night"},0,"The green band is associated with growth and auspiciousness.");
+        add("National Symbols","Which symbol is at the centre of India's flag?",new String[]{"Ashoka Chakra","Lotus","Lion","Star"},0,"The Ashoka Chakra is in the centre of the white band.");
+        add("National Symbols","Which animal is India's national heritage animal?",new String[]{"Elephant","Tiger","Peacock","Camel"},0,"The Indian elephant is recognised as the national heritage animal.");
+        add("National Symbols","How many colours are in the main bands of India's national flag?",new String[]{"Three","Two","Four","Five"},0,"The three bands are saffron, white and green.");
+        add("Plants","Which part takes in water from the soil?",new String[]{"Roots","Leaves","Flowers","Fruit"},0,"Roots absorb water and minerals from the soil.");
+        add("Plants","Which part carries water around the plant?",new String[]{"Stem","Petal","Seed","Fruit"},0,"The stem carries water and supports the plant.");
+        add("Plants","Which part can grow into a new plant?",new String[]{"Seed","Thorn","Bark","Petal"},0,"A seed can grow into a new plant.");
+        add("Plants","Which part often attracts insects with colour and smell?",new String[]{"Flower","Root","Stem","Bark"},0,"Flowers often attract pollinators.");
+        add("Plants","Which plant gives us cotton?",new String[]{"Cotton plant","Rose plant","Mango tree","Cactus"},0,"Cotton fibres grow around the seeds of the cotton plant.");
+        add("Plants","Which plant gives us tea leaves?",new String[]{"Tea plant","Tulsi","Neem","Lotus"},0,"Tea is made from leaves of the tea plant.");
+        add("Plants","Which plant material is used to make paper?",new String[]{"Bamboo","Cactus","Rose","Tulsi"},0,"Bamboo is one plant material used to make paper.");
+        add("Plants","Which plant is often grown in homes and used in traditional remedies?",new String[]{"Tulsi","Pine","Coconut","Sunflower"},0,"Tulsi is commonly grown in homes.");
+        add("Plants","Which part of a carrot do we eat?",new String[]{"Root","Flower","Seed","Leaf"},0,"A carrot is a root vegetable.");
+        add("Plants","Which part of spinach do we eat?",new String[]{"Leaves","Roots","Flowers","Bark"},0,"Spinach is a leafy vegetable.");
+        add("Plants","Which plant grows in water and has a beautiful flower?",new String[]{"Lotus","Cactus","Pine","Rose"},0,"Lotus is an aquatic plant.");
+        add("Plants","Which plant stores water in its thick stem?",new String[]{"Cactus","Rice","Mango","Fern"},0,"A cactus stores water in its thick stem.");
+        add("Plants","What do plants release during photosynthesis?",new String[]{"Oxygen","Smoke","Dust","Salt"},0,"Plants release oxygen during photosynthesis.");
+        add("Plants","What do plants need to make food?",new String[]{"Sunlight, water and air","Only stones","Only darkness","Plastic and sand"},0,"Plants use sunlight, water and carbon dioxide to make food.");
+        add("Plants","What is the baby plant inside a seed called?",new String[]{"Embryo","Petal","Bark","Thorn"},0,"A seed contains an embryo that can develop into a plant.");
+        add("Plants","Which tree gives us coconuts?",new String[]{"Coconut palm","Neem","Banyan","Pine"},0,"Coconuts grow on the coconut palm.");
+        add("Plants","Which plant is a climber?",new String[]{"Money plant","Mango tree","Coconut tree","Banyan tree"},0,"A money plant climbs with support.");
+        add("Plants","Which plant is a creeper?",new String[]{"Pumpkin","Rose","Neem","Tulsi"},0,"Pumpkin plants spread along the ground.");
+        add("Plants","What is the beginning of a seed's growth called?",new String[]{"Germination","Evaporation","Digestion","Melting"},0,"The beginning of a seed's growth is called germination.");
+        add("Plants","Which part protects a tree trunk?",new String[]{"Bark","Petal","Fruit","Root hair"},0,"Bark is the outer protective covering of a tree trunk.");
+        add("Monuments of India","Which monument is known as a symbol of love?",new String[]{"Taj Mahal","India Gate","Red Fort","Charminar"},0,"The Taj Mahal is widely known as a symbol of love.");
+        add("Monuments of India","In which city is the Red Fort?",new String[]{"Delhi","Agra","Jaipur","Mumbai"},0,"The Red Fort is in Delhi.");
+        add("Monuments of India","Which monument has four tall minarets?",new String[]{"Charminar","Qutub Minar","India Gate","Sanchi Stupa"},0,"Charminar is famous for its four minarets.");
+        add("Monuments of India","Where is the Gateway of India?",new String[]{"Mumbai","Chennai","Kolkata","Delhi"},0,"The Gateway of India is in Mumbai.");
+        add("Monuments of India","Which famous palace is in Jaipur and has many small windows?",new String[]{"Hawa Mahal","Taj Mahal","Red Fort","Gol Gumbaz"},0,"Hawa Mahal is a famous palace in Jaipur.");
+        add("Monuments of India","Where is Qutub Minar located?",new String[]{"Delhi","Agra","Hyderabad","Bhopal"},0,"Qutub Minar is in Delhi.");
+        add("Monuments of India","Which famous stupa is in Madhya Pradesh?",new String[]{"Sanchi Stupa","Gol Gumbaz","Hawa Mahal","Victoria Memorial"},0,"The Great Stupa at Sanchi is in Madhya Pradesh.");
+        add("Monuments of India","Where is the Sun Temple at Konark?",new String[]{"Odisha","Gujarat","Punjab","Kerala"},0,"The Konark Sun Temple is in Odisha.");
+        add("Monuments of India","Which famous monument is in Amritsar?",new String[]{"Golden Temple","India Gate","Charminar","Hawa Mahal"},0,"The Golden Temple is in Amritsar.");
+        add("Monuments of India","Which famous palace is in Mysuru?",new String[]{"Mysore Palace","Hawa Mahal","Lake Palace","Red Fort"},0,"Mysore Palace is in Karnataka.");
+        add("Monuments of India","Where is the Victoria Memorial?",new String[]{"Kolkata","Delhi","Agra","Jaipur"},0,"The Victoria Memorial is in Kolkata.");
+        add("Monuments of India","Which fort is in Hyderabad?",new String[]{"Golconda Fort","Red Fort","Agra Fort","Gwalior Fort"},0,"Golconda Fort is in Hyderabad.");
+        add("Monuments of India","Which fort is famous in Jaisalmer?",new String[]{"Jaisalmer Fort","Red Fort","Agra Fort","Amer Fort"},0,"Jaisalmer Fort is in Rajasthan.");
+        add("Monuments of India","Where are the Ajanta Caves?",new String[]{"Maharashtra","Bihar","Assam","Punjab"},0,"The Ajanta Caves are in Maharashtra.");
+        add("Monuments of India","Which famous temple is in Bodh Gaya, Bihar?",new String[]{"Mahabodhi Temple","India Gate","Charminar","Hawa Mahal"},0,"The Mahabodhi Temple is in Bodh Gaya.");
+        add("Monuments of India","Which famous temple is at Mahabalipuram?",new String[]{"Shore Temple","Taj Mahal","Qutub Minar","Sanchi Stupa"},0,"The Shore Temple is in Tamil Nadu.");
+        add("Monuments of India","Which fort is located in Agra?",new String[]{"Agra Fort","Red Fort","Amer Fort","Golconda Fort"},0,"Agra Fort is in Agra, Uttar Pradesh.");
+        add("Monuments of India","Which New Delhi monument honours soldiers?",new String[]{"India Gate","Hawa Mahal","Taj Mahal","Charminar"},0,"India Gate is a war memorial in New Delhi.");
+        add("Monuments of India","Where is Amer Fort?",new String[]{"Jaipur","Mumbai","Kochi","Patna"},0,"Amer Fort is near Jaipur in Rajasthan.");
+        add("Monuments of India","Which monument in Delhi is a tall brick minaret?",new String[]{"Qutub Minar","Charminar","India Gate","Gateway of India"},0,"Qutub Minar is a historic minaret in Delhi.");
+        add("Our Houses","Which house is made from blocks of snow?",new String[]{"Igloo","Tent","Houseboat","Caravan"},0,"An igloo is built from blocks of snow.");
+        add("Our Houses","Which home floats on water?",new String[]{"Houseboat","Igloo","Hut","Apartment"},0,"A houseboat is a home that floats on water.");
+        add("Our Houses","Which shelter can be moved from place to place?",new String[]{"Caravan","Bungalow","Palace","Flat"},0,"A caravan is a movable home.");
+        add("Our Houses","What is a temporary shelter made of cloth called?",new String[]{"Tent","Flat","Palace","Apartment"},0,"A tent is a temporary shelter.");
+        add("Our Houses","What is a strong house made with bricks and cement called?",new String[]{"Pucca house","Kutcha house","Tent","Igloo"},0,"A pucca house is built with strong materials.");
+        add("Our Houses","What is a simple house made with mud and straw often called?",new String[]{"Kutcha house","Apartment","Bungalow","Houseboat"},0,"A kutcha house may use mud and straw.");
+        add("Our Houses","Why do houses in rainy places often have sloping roofs?",new String[]{"So rainwater runs off","To hold water","To make rooms dark","To stop doors opening"},0,"Sloping roofs help rainwater flow down.");
+        add("Our Houses","What is a house with many flats called?",new String[]{"Apartment building","Tent","Hut","Igloo"},0,"An apartment building contains many homes.");
+        add("Our Houses","What is a house built on tall poles called?",new String[]{"Stilt house","Igloo","Houseboat","Caravan"},0,"Stilt houses are raised above the ground.");
+        add("Our Houses","Which room is used for cooking?",new String[]{"Kitchen","Bedroom","Bathroom","Study room"},0,"We cook food in the kitchen.");
+        add("Our Houses","Which room is usually used for sleeping?",new String[]{"Bedroom","Kitchen","Garage","Bathroom"},0,"We usually sleep in a bedroom.");
+        add("Our Houses","Where do we take a bath?",new String[]{"Bathroom","Kitchen","Balcony","Dining room"},0,"We take a bath in the bathroom.");
+        add("Our Houses","Where is a car usually parked at home?",new String[]{"Garage","Kitchen","Bedroom","Verandah"},0,"A garage is used to park a car.");
+        add("Our Houses","Which part of a house lets fresh air and sunlight enter?",new String[]{"Window","Wall","Floor","Roof tile"},0,"Windows let in light and fresh air.");
+        add("Our Houses","What protects a house from rain and strong sun from above?",new String[]{"Roof","Floor","Doorbell","Stairs"},0,"The roof covers and protects the house.");
+        add("Our Houses","What do we use to enter or leave a room?",new String[]{"Door","Window grill","Ceiling","Chimney"},0,"We use a door to enter or leave a room.");
+        add("Our Houses","What is a small, simple house in the countryside often called?",new String[]{"Cottage","Skyscraper","Apartment tower","Office"},0,"A cottage is a small, simple house.");
+        add("Our Houses","What is a very tall building with many floors called?",new String[]{"Skyscraper","Igloo","Tent","Hut"},0,"A skyscraper is a very tall building.");
+        add("Our Houses","Why should we keep our house clean?",new String[]{"To stay healthy","To waste water","To make it dusty","To attract insects"},0,"A clean home helps keep us healthy.");
+        add("Our Houses","Which part of a house connects rooms between floors?",new String[]{"Stairs","Window","Roof","Sink"},0,"Stairs help people move between floors.");
+        add("Shapes","Which shape has three sides?",new String[]{"Triangle","Square","Circle","Rectangle"},0,"A triangle has three sides.");
+        add("Shapes","Which shape has four equal sides?",new String[]{"Square","Triangle","Circle","Oval"},0,"A square has four equal sides.");
+        add("Shapes","Which shape has no corners?",new String[]{"Circle","Square","Triangle","Rectangle"},0,"A circle has no corners.");
+        add("Shapes","Which 3D shape looks like a ball?",new String[]{"Sphere","Cube","Cone","Cylinder"},0,"A sphere is round like a ball.");
+        add("Shapes","Which 3D shape looks like a dice?",new String[]{"Cube","Cone","Sphere","Cylinder"},0,"A cube has six square faces.");
+        add("Shapes","Which shape looks like an ice-cream cone?",new String[]{"Cone","Cube","Sphere","Cylinder"},0,"A cone has a circular base and a point.");
+        add("Shapes","How many corners does a rectangle have?",new String[]{"Four","Two","Three","Five"},0,"A rectangle has four corners.");
+        add("Shapes","Which shape has two long sides and two short sides?",new String[]{"Rectangle","Square","Circle","Triangle"},0,"A rectangle often has two longer and two shorter sides.");
+        add("Shapes","Which shape has five sides?",new String[]{"Pentagon","Hexagon","Triangle","Square"},0,"A pentagon has five sides.");
+        add("Shapes","Which shape has six sides?",new String[]{"Hexagon","Pentagon","Octagon","Triangle"},0,"A hexagon has six sides.");
+        add("Shapes","Which shape has eight sides?",new String[]{"Octagon","Hexagon","Pentagon","Square"},0,"An octagon has eight sides.");
+        add("Shapes","Which shape is like an egg?",new String[]{"Oval","Square","Triangle","Cube"},0,"An oval is egg-shaped.");
+        add("Shapes","Which 3D shape looks like a tin can?",new String[]{"Cylinder","Cube","Cone","Pyramid"},0,"A cylinder has two circular ends and a curved side.");
+        add("Shapes","Which 3D shape has one circular base and a pointed top?",new String[]{"Cone","Sphere","Cube","Cuboid"},0,"A cone has one circular base and a point.");
+        add("Shapes","Which shape is used for the face of a standard dice?",new String[]{"Square","Circle","Triangle","Oval"},0,"Each face of a standard dice is a square.");
+        add("Shapes","How many sides does a hexagon have?",new String[]{"Six","Five","Seven","Eight"},0,"A hexagon has six sides.");
+        add("Shapes","How many sides does an octagon have?",new String[]{"Eight","Six","Five","Four"},0,"An octagon has eight sides.");
+        add("Shapes","Which shape has all points equally far from its centre?",new String[]{"Circle","Triangle","Square","Rectangle"},0,"Every point on a circle is the same distance from its centre.");
+        add("Shapes","Which 3D shape looks like a brick?",new String[]{"Cuboid","Sphere","Cone","Cylinder"},0,"A brick is usually shaped like a cuboid.");
+        add("Shapes","Which 3D shape can roll in every direction like a ball?",new String[]{"Sphere","Cube","Cuboid","Pyramid"},0,"A sphere can roll in any direction.");
     }
 
     private void add(String t, String q, String[] o, int a, String e) {
@@ -717,13 +836,13 @@ public class MainActivity extends Activity {
             simpleGkCard("🎨 Colours & shapes", "Recognise everyday colours and shapes", easy, "Colours");
             simpleGkCard("🐾 Animals & nature", "Learn about animals, birds and nature", easy, "Animals");
             simpleGkCard("🏡 My little world", "Body parts and everyday things", easy, "My World");
-            Button all=bigButton("🌟 MIXED DISCOVERY GAME",purple);content.addView(all,match());all.setOnClickListener(v->startRun(randomSample(easy),false));
+            Button all=bigButton("🌟 MIXED DISCOVERY GAME",purple);content.addView(all,match());all.setOnClickListener(v->startRun(randomSample(easy,4),false));
         } else {
-            addHero("GK Explorer 🧭", "Choose a topic and explore the world!");
+            addHero("GK Explorer 🧭", "Each topic has 30 questions; play 10 random questions per round.");
             topicCard("🪔 Festivals of India", "Festival questions", "Festivals of India", 0xFFFFF3E8);
             topicCard("💖 My Body", "Learn about our body", "My Body", 0xFFFFEFF5);
             topicCard("🐣 Animal Baby Names", "Discover animal families", "Animal Baby Names", 0xFFEFFFF7);
-            addHero("🏆 LEVEL 3 • 22 DECEMBER 2026", "Six new topics added for Twinkle's GK competition!");
+            addHero("🏆 LEVEL 3 • 22 DECEMBER 2026", "9 topics • 30 questions each • 270-question bank!");
             topicCard("📅 Important Days and Dates", "National and world days", "Important Days and Dates", 0xFFEAF4FF);
             topicCard("🇮🇳 National Symbols", "Know India's national symbols", "National Symbols", 0xFFFFF6E5);
             topicCard("🌱 Plants", "Parts of plants and nature", "Plants", 0xFFEFFFF0);
@@ -763,9 +882,13 @@ public class MainActivity extends Activity {
     }
 
     private List<Question> randomSample(List<Question> pool) {
+        return randomSample(pool, Math.min(10, pool.size()));
+    }
+
+    private List<Question> randomSample(List<Question> pool, int requestedCount) {
         List<Question> shuffled = new ArrayList<>(pool);
         Collections.shuffle(shuffled);
-        int count = Math.max(1, (int) Math.ceil(shuffled.size() * 0.30));
+        int count = Math.min(requestedCount, shuffled.size());
         List<Question> sample = new ArrayList<>(shuffled.subList(0, count));
         Collections.shuffle(sample);
         List<Question> randomized = new ArrayList<>();
@@ -788,7 +911,8 @@ public class MainActivity extends Activity {
     }
 
     private void startAll() {
-        startRun(randomSample(allQuestions), false);
+        // Mixed GK Adventure draws 100 random questions from the full 270-question bank.
+        startRun(randomSample(allQuestions, 100), false);
     }
 
     private void startRun(List<Question> list, boolean review) {

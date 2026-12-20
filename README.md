@@ -35,3 +35,12 @@ This is a first integrated learning-game build, not a replacement for school tea
 - Topics: My Body, Festivals of India, Animal Baby Names, Important Days and Dates, National Symbols, Plants, Monuments of India, Our Houses, and Shapes.
 - The six newly added topics contain 10 MCQs each.
 - Harishri's separate UKG GK question path is unchanged.
+
+
+## Twinkle Level 3 — expanded dynamic GK bank
+- 9 topics × 30 questions each = 270-question bank.
+- Each topic round randomly selects 10 questions and shuffles the answer options.
+- Mixed GK Adventure randomly selects 100 questions from the complete bank.
+- The selected questions change on each play-through.
+- Harishri's UKG question bank and its 4-question mixed round are preserved.
+- Competition date: 22 December 2026.
