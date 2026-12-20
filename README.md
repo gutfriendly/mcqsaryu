@@ -44,3 +44,10 @@ This is a first integrated learning-game build, not a replacement for school tea
 - The selected questions change on each play-through.
 - Harishri's UKG question bank and its 4-question mixed round are preserved.
 - Competition date: 22 December 2026.
+
+
+## Harishri UKG – Number names 1–100
+- Added a dedicated interactive Number Names lesson in Harishri's Maths section.
+- Each number from 1 to 100 is shown with tappable individual digit buttons. The final button speaks every digit in order, then the complete number name.
+- Examples: 11 → “one”, “one”, then “eleven”; 12 → “one”, “two”, then “twelve”; 21 → “two”, “one”, then “twenty one”; 100 → “one”, “zero”, “zero”, then “one hundred”.
+- Previous/Next navigation lets the child practise in sequence. Harishri's existing UKG learning and Twinkle's GK sections are otherwise unchanged.

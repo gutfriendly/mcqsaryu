@@ -534,6 +534,7 @@ public class MainActivity extends Activity {
             if (!h) moduleLesson("वाक्य पढ़ो", "छोटे वाक्य समझो", buildHindiSentences());
         } else if (module.equals("Maths")) {
             moduleLesson("🔢 Number explorer", "Count, compare and number names", buildCounting(h));
+            if (h) addNumberNamesCard();
             moduleLesson("➕ Addition workshop", "Objects and number sums", buildAddition(h));
             moduleLesson("➖ Subtraction station", "Take away and find what remains", buildSubtraction(h));
             if (!h) {
@@ -666,6 +667,77 @@ public class MainActivity extends Activity {
         q.add(lq("'राम आम खाता है।' कौन आम खाता है?","वाक्य पढ़ो।","राम","सीता","मोहन",0,"राम आम खाता है।"));
         q.add(lq("'गाय घास खाती है।' गाय क्या खाती है?","वाक्य में उत्तर ढूँढो।","घास","फल","दूध",0,"गाय घास खाती है।"));
         return q;
+    }
+
+    private void addNumberNamesCard() {
+        LinearLayout box = cardBox(0xFFEAF4FF);
+        box.addView(label("🔢 Number names 1–100 • Tap and listen", 18, ink, true));
+        addGap(box, 4);
+        box.addView(label("Tap each digit to hear it. Then hear all digits followed by the complete number name.", 14, muted, false));
+        content.addView(box, match()); addGap(content, 9);
+        box.setOnClickListener(v -> showNumberNames(1));
+    }
+
+    private String[] numberParts(int n) {
+        String[] digits = {"zero","one","two","three","four","five","six","seven","eight","nine"};
+        String value = String.valueOf(n);
+        String[] parts = new String[value.length()];
+        for (int i = 0; i < value.length(); i++) {
+            parts[i] = digits[value.charAt(i) - '0'];
+        }
+        return parts;
+    }
+
+    private String numberName(int n) {
+        String[] ones = {"zero","one","two","three","four","five","six","seven","eight","nine"};
+        String[] teens = {"ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"};
+        String[] tens = {"","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"};
+        if(n<10) return ones[n];
+        if(n<20) return teens[n-10];
+        if(n==100) return "one hundred";
+        return tens[n/10] + (n%10==0 ? "" : " " + ones[n%10]);
+    }
+
+    private void showNumberNames(int number) {
+        final int n=Math.max(1,Math.min(100,number));
+        base();
+        addHero("🔢 Number " + n, "Tap each digit to hear it. The final button speaks each digit, then the complete number name!");
+        addText(""+n, 64, purple, true, Gravity.CENTER);
+        String[] parts=numberParts(n);
+        LinearLayout partsRow=new LinearLayout(this);
+        partsRow.setGravity(Gravity.CENTER);
+        partsRow.setOrientation(LinearLayout.HORIZONTAL);
+        for(int i=0;i<parts.length;i++){
+            final String part=parts[i];
+            Button partButton=bigButton("🔊 " + part, sky);
+            LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(0,dp(64),1);
+            pp.setMargins(dp(4),dp(4),dp(4),dp(4));
+            partsRow.addView(partButton,pp);
+            partButton.setOnClickListener(v->speak(part));
+            if(i<parts.length-1){
+                TextView plus=label("+",24,ink,true);
+                partsRow.addView(plus,new LinearLayout.LayoutParams(dp(28),dp(64)));
+            }
+        }
+        content.addView(partsRow,match());
+        addGap(content,12);
+        Button full=bigButton("🌟 " + numberName(n), purple);
+        content.addView(full,match());
+        full.setOnClickListener(v->speakNumberSequence(parts, numberName(n)));
+        addText("Say the parts first. Now say them together: " + numberName(n) + ".",16,muted,false,Gravity.CENTER);
+        addGap(content,12);
+        LinearLayout nav=new LinearLayout(this); nav.setOrientation(LinearLayout.HORIZONTAL);
+        Button previous=bigButton("← PREVIOUS",ink);
+        Button next=bigButton(n==100?"START AGAIN":"NEXT →",green);
+        nav.addView(previous,new LinearLayout.LayoutParams(0,dp(58),1));
+        nav.addView(next,new LinearLayout.LayoutParams(0,dp(58),1));
+        content.addView(nav,match());
+        previous.setEnabled(n>1);
+        previous.setOnClickListener(v->showNumberNames(n-1));
+        next.setOnClickListener(v->showNumberNames(n==100?1:n+1));
+        Button back=bigButton("← BACK TO MATHS",ink);
+        content.addView(back,match());
+        back.setOnClickListener(v->openModule("Maths"));
     }
 
     private ArrayList<LearningQuestion> buildCounting(boolean ukg) {
@@ -806,6 +878,16 @@ public class MainActivity extends Activity {
             speech.setLanguage(hindi?new Locale("hi","IN"):Locale.UK);
             speech.speak(text,TextToSpeech.QUEUE_FLUSH,null,"lesson");
         }
+    }
+
+    private void speakNumberSequence(String[] parts, String completeName) {
+        if (!soundEnabled || speech == null) return;
+        speech.setLanguage(Locale.UK);
+        speech.stop();
+        for (String part : parts) {
+            speech.speak(part, TextToSpeech.QUEUE_ADD, null, "number-part");
+        }
+        speech.speak(completeName, TextToSpeech.QUEUE_ADD, null, "number-complete");
     }
 
     private void showWritingStudio(){
