@@ -1607,7 +1607,7 @@ public class MainActivity extends Activity {
         LinearLayout outer = new LinearLayout(this);
         outer.setOrientation(LinearLayout.VERTICAL);
         outer.setPadding(dp(18), dp(16), dp(18), dp(14));
-        outer.setBackground(round(Color.WHITE, 26, 0xFFE8E8F0));
+        outer.setBackground(round(Color.WHITE, 26, 0xFFE8E8F0, 1));
 
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
@@ -1692,7 +1692,7 @@ public class MainActivity extends Activity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(14), dp(12), dp(14), dp(12));
-        card.setBackground(round(background, 18, 0x00000000));
+        card.setBackground(round(background, 18, 0x00000000, 0));
         TextView h = label(title, 14, 0xFF45436B, true);
         h.setPadding(0, 0, 0, dp(7));
         TextView body = label(bodyText, 16, 0xFF29283A, false);
