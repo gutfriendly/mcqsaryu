@@ -52,6 +52,7 @@ public class MainActivity extends Activity {
     private SharedPreferences progressStore;
     private boolean soundEnabled = true;
     private final List<Question> allQuestions = new ArrayList<>();
+    private final List<Question> twinkleMathQuestions = new ArrayList<>();
     private List<Question> runQuestions = new ArrayList<>();
     private final List<Question> wrongQuestions = new ArrayList<>();
 
@@ -84,6 +85,7 @@ public class MainActivity extends Activity {
             if (status == TextToSpeech.SUCCESS) speech.setLanguage(Locale.UK);
         });
         loadQuestions();
+        buildTwinkleMaths();
         runQuestions = new ArrayList<>(allQuestions);
         showHome();
     }
@@ -409,8 +411,346 @@ public class MainActivity extends Activity {
         add("Shapes","Which shape has all points equally far from its centre?",new String[]{"Circle","Triangle","Square","Rectangle"},0,"Every point on a circle is the same distance from its centre.");
         add("Shapes","Which 3D shape looks like a brick?",new String[]{"Cuboid","Sphere","Cone","Cylinder"},0,"A brick is usually shaped like a cuboid.");
         add("Shapes","Which 3D shape can roll in every direction like a ball?",new String[]{"Sphere","Cube","Cuboid","Pyramid"},0,"A sphere can roll in any direction.");
+        addBookTopics();
     }
 
+    private void addBookTopics() {
+        addBookTopic("The Sky", new String[][]{
+            {"What do we see in the sky during the day?", "Sun", "Moon", "Stars", "Fish", "The Sun gives us daylight."},
+            {"What do we see shining in the sky at night?", "Stars", "Trees", "Cars", "Flowers", "Stars can be seen in the night sky."},
+            {"Which object gives us light at night and changes shape?", "Moon", "Sunflower", "Mountain", "Bus", "The Moon appears in different shapes."},
+            {"What is a group of stars forming a pattern called?", "Constellation", "River", "Forest", "Island", "A constellation is a pattern of stars."},
+            {"What do clouds contain?", "Tiny water droplets", "Sand", "Leaves", "Paper", "Clouds are made of tiny water droplets or ice crystals."},
+            {"Which object helps us see faraway stars?", "Telescope", "Spoon", "Clock", "Comb", "A telescope helps us observe faraway objects."},
+            {"What is the blue-looking space above us called?", "Sky", "Soil", "Road", "Ocean floor", "We call the space above us the sky."},
+        });
+        addBookTopic("Mountains, Plains and Seas", new String[][]{
+            {"What is a very high landform called?", "Mountain", "Valley", "Pond", "Road", "A mountain is a very high natural landform."},
+            {"What is a large area of flat land called?", "Plain", "Mountain", "Cave", "Island", "Plains are broad areas of mostly flat land."},
+            {"What is a very large body of salty water called?", "Sea", "Pond", "Well", "Puddle", "Seas contain salty water."},
+            {"What is the low land between hills or mountains called?", "Valley", "Plateau", "Desert", "Island", "A valley lies between hills or mountains."},
+            {"Which landform is surrounded by water?", "Island", "Plain", "Mountain", "Valley", "An island is land surrounded by water."},
+            {"What do we call the top of a mountain?", "Peak", "Beach", "Riverbank", "Plain", "The highest point of a mountain is its peak."},
+            {"Which place has sand beside the sea?", "Beach", "Forest", "Valley", "Cave", "A beach is found along the shore."},
+        });
+        addBookTopic("Weather and Seasons", new String[][]{
+            {"What do we use when it rains?", "Umbrella", "Sunglasses only", "Fan", "Blanket", "An umbrella helps keep us dry in rain."},
+            {"Which season is usually very hot?", "Summer", "Winter", "Monsoon", "Autumn", "Summer is generally the hottest season."},
+            {"Which season is usually cold?", "Winter", "Summer", "Spring", "Monsoon", "Winter is generally the cold season."},
+            {"Which season brings much rain in India?", "Monsoon", "Summer", "Winter", "Spring", "The monsoon season brings rain."},
+            {"What do we wear to keep warm in winter?", "Woollen sweater", "Swimsuit", "Cotton shorts", "Raincoat only", "Woollen clothes help keep us warm."},
+            {"What tells us how hot or cold the air is?", "Temperature", "Shape", "Colour", "Sound", "Temperature tells us how hot or cold it is."},
+            {"What should we drink more of on a hot day?", "Water", "Paint", "Oil", "Ink", "Water helps keep our body hydrated."},
+        });
+        addBookTopic("Plants Around Us", new String[][]{
+            {"Which part of a plant takes in water from soil?", "Roots", "Flowers", "Fruits", "Leaves", "Roots absorb water from the soil."},
+            {"Which part of most plants makes food?", "Leaves", "Roots", "Flowers", "Seeds", "Leaves make food using sunlight."},
+            {"Which part holds a plant upright?", "Stem", "Petal", "Fruit", "Seed", "The stem supports the plant."},
+            {"What do seeds grow into?", "New plants", "Stones", "Clouds", "Shells", "Seeds can grow into new plants."},
+            {"What do plants need from the Sun?", "Sunlight", "Music", "Plastic", "Soap", "Plants need sunlight to make food."},
+            {"Which plant part is often colourful and attracts insects?", "Flower", "Root", "Bark", "Stem", "Flowers can attract pollinators."},
+            {"What should we do to help plants grow?", "Water them", "Pull out roots", "Cover with plastic", "Break branches", "Plants need water and care."},
+        });
+        addBookTopic("Flowers", new String[][]{
+            {"Which flower is India's national flower?", "Lotus", "Rose", "Lily", "Tulip", "The lotus is India's national flower."},
+            {"Which flower is often red and has thorns on its plant?", "Rose", "Sunflower", "Lotus", "Jasmine", "Rose plants often have thorns."},
+            {"Which flower turns its face towards sunlight?", "Sunflower", "Lotus", "Rose", "Marigold", "Sunflowers are known for turning towards sunlight when young."},
+            {"Which flower is commonly used to make garlands?", "Marigold", "Cactus flower", "Apple blossom", "Pine cone", "Marigolds are commonly used in garlands."},
+            {"Which flower is known for its sweet smell and small white petals?", "Jasmine", "Cactus", "Mushroom", "Fern", "Jasmine flowers are known for their fragrance."},
+            {"Which flower grows in water?", "Lotus", "Rose", "Hibiscus", "Marigold", "Lotus grows in ponds and other still water."},
+            {"What helps a flower become a fruit?", "Pollination", "Painting", "Freezing", "Cutting", "Pollination helps many flowers develop into fruits."},
+        });
+        addBookTopic("Fruits and Vegetables", new String[][]{
+            {"Which fruit is called the king of fruits in India?", "Mango", "Apple", "Grapes", "Pear", "Mango is often called the king of fruits in India."},
+            {"Which vegetable is orange and grows underground?", "Carrot", "Cucumber", "Cabbage", "Cauliflower", "Carrots are orange roots that grow underground."},
+            {"Which of these is a leafy vegetable?", "Spinach", "Potato", "Onion", "Apple", "Spinach is a leafy green vegetable."},
+            {"Which fruit has many tiny seeds on its outside?", "Strawberry", "Banana", "Orange", "Mango", "Strawberries have tiny seeds on their outer surface."},
+            {"Which vegetable is used to make french fries?", "Potato", "Radish", "Peas", "Pumpkin", "French fries are usually made from potatoes."},
+            {"Which fruit is usually yellow and curved?", "Banana", "Watermelon", "Plum", "Cherry", "A ripe banana is often yellow and curved."},
+            {"Which of these is a citrus fruit?", "Orange", "Potato", "Coconut", "Grapes", "Orange is a citrus fruit."},
+        });
+        addBookTopic("Animals Around Us", new String[][]{
+            {"Which animal is commonly kept as a pet and barks?", "Dog", "Cat", "Cow", "Goat", "Dogs bark."},
+            {"Which animal says meow?", "Cat", "Horse", "Duck", "Sheep", "Cats meow."},
+            {"Which farm animal gives us milk?", "Cow", "Tiger", "Fox", "Wolf", "Cows give us milk."},
+            {"Which animal is known as the ship of the desert?", "Camel", "Elephant", "Horse", "Deer", "Camels are called ships of the desert."},
+            {"Which animal has a long trunk?", "Elephant", "Lion", "Rabbit", "Dog", "An elephant has a long trunk."},
+            {"Which animal gives us wool?", "Sheep", "Hen", "Duck", "Cat", "Sheep provide wool."},
+            {"Which animal is known for hopping and carrying its baby in a pouch?", "Kangaroo", "Giraffe", "Zebra", "Bear", "A kangaroo carries its baby in a pouch."},
+        });
+        addBookTopic("Land Animals", new String[][]{
+            {"Which is the fastest land animal?", "Cheetah", "Elephant", "Tortoise", "Panda", "The cheetah is the fastest land animal."},
+            {"Which animal has black and white stripes?", "Zebra", "Lion", "Camel", "Deer", "A zebra has black and white stripes."},
+            {"Which is the largest land animal?", "African elephant", "Fox", "Rabbit", "Goat", "The African elephant is the largest land animal."},
+            {"Which animal is called the king of the jungle?", "Lion", "Horse", "Cow", "Monkey", "The lion is popularly called the king of the jungle."},
+            {"Which animal has a very long neck?", "Giraffe", "Tiger", "Bear", "Pig", "A giraffe has a long neck."},
+            {"Which animal carries a hard shell on its back?", "Tortoise", "Deer", "Wolf", "Horse", "A tortoise has a protective shell."},
+            {"Which animal sleeps upside down?", "Bat", "Elephant", "Camel", "Giraffe", "Many bats rest hanging upside down."},
+        });
+        addBookTopic("Animals That Live in Water", new String[][]{
+            {"Which animal breathes through gills?", "Fish", "Cat", "Cow", "Hen", "Most fish use gills to take oxygen from water."},
+            {"Which is the largest animal on Earth?", "Blue whale", "Dolphin", "Shark", "Octopus", "The blue whale is the largest animal known."},
+            {"Which sea animal has eight arms?", "Octopus", "Shark", "Whale", "Turtle", "An octopus has eight arms."},
+            {"Which animal is known for jumping out of water and being playful?", "Dolphin", "Camel", "Lion", "Goat", "Dolphins are intelligent, playful sea mammals."},
+            {"Which sea animal has a hard shell and flippers?", "Sea turtle", "Jellyfish", "Seahorse", "Starfish", "Sea turtles have shells and flippers."},
+            {"Which fish is famous for its sharp teeth?", "Shark", "Goldfish", "Clownfish", "Seahorse", "Some sharks have many sharp teeth."},
+            {"Where does a crab usually live?", "Near the sea or in water", "On a tall tree", "In a cupboard", "In a desert tent", "Many crabs live near coasts or in water."},
+        });
+        addBookTopic("Animals with Wings", new String[][]{
+            {"Which bird can copy some human sounds?", "Parrot", "Penguin", "Ostrich", "Kiwi", "Parrots can copy sounds they hear."},
+            {"Which bird is known for its beautiful colourful tail?", "Peacock", "Crow", "Sparrow", "Pigeon", "A peacock has colourful tail feathers."},
+            {"Which bird hoots at night?", "Owl", "Hen", "Duck", "Parrot", "Owls are often active at night and make a hooting sound."},
+            {"Which insect has colourful wings and visits flowers?", "Butterfly", "Ant", "Earthworm", "Snail", "Butterflies have colourful wings."},
+            {"Which bird cannot fly and lives in very cold regions?", "Penguin", "Eagle", "Crow", "Parrot", "Penguins cannot fly and are excellent swimmers."},
+            {"Which bird is a symbol of peace?", "Dove", "Crow", "Vulture", "Owl", "A dove is commonly used as a symbol of peace."},
+            {"Which bird lays eggs in a nest?", "Sparrow", "Cat", "Dog", "Cow", "Sparrows build nests and lay eggs."},
+        });
+        addBookTopic("Homes of Animals", new String[][]{
+            {"Where does a lion live?", "Den", "Kennel", "Stable", "Coop", "A lion may rest in a den."},
+            {"What is a bird's home called?", "Nest", "Burrow", "Stable", "Web", "Many birds build nests."},
+            {"Where does a rabbit live?", "Burrow", "Kennel", "Hive", "Stable", "Rabbits may live in burrows."},
+            {"What is a dog's home called?", "Kennel", "Nest", "Hive", "Den", "A kennel is a shelter for a dog."},
+            {"Where do bees live together?", "Beehive", "Stable", "Kennel", "Burrow", "Bees live together in a hive."},
+            {"What is a horse's shelter called?", "Stable", "Coop", "Nest", "Web", "A stable is a shelter for horses."},
+            {"Where does a spider live and catch insects?", "Web", "Hive", "Stable", "Kennel", "A spider spins a web."},
+        });
+        addBookTopic("What We Wear", new String[][]{
+            {"What do we wear on our feet?", "Shoes", "Gloves", "Cap", "Scarf", "Shoes protect our feet."},
+            {"What do we wear when it rains?", "Raincoat", "Woollen cap only", "Sunglasses", "Sandals only", "A raincoat helps keep us dry."},
+            {"Which clothes keep us warm in winter?", "Woollen clothes", "Cotton summer clothes", "Swimwear", "Thin paper clothes", "Woollen clothes help keep us warm."},
+            {"What do we wear on our head to protect it from the Sun?", "Cap", "Socks", "Belt", "Gloves", "A cap can protect our head from sunlight."},
+            {"Which clothing is often worn at school?", "Uniform", "Party costume", "Swimming suit", "Nightdress", "Many schools have a uniform."},
+            {"What do we wear on our hands in cold weather?", "Gloves", "Shoes", "Tie", "Belt", "Gloves keep our hands warm."},
+            {"What should we wear for comfortable exercise?", "Sports clothes", "Heavy winter coat", "Party dress", "Rain boots indoors", "Comfortable sports clothes help us move."},
+        });
+        addBookTopic("Cars, Boats and Planes", new String[][]{
+            {"Which vehicle travels on roads?", "Car", "Boat", "Ship", "Submarine", "Cars travel on roads."},
+            {"Which vehicle travels on water?", "Boat", "Bus", "Bicycle", "Train", "Boats travel on water."},
+            {"Which vehicle flies in the sky?", "Aeroplane", "Car", "Scooter", "Tractor", "Aeroplanes fly in the sky."},
+            {"Which vehicle carries many people in a city?", "Bus", "Skateboard", "Wheelbarrow", "Toy car", "A bus can carry many passengers."},
+            {"Which vehicle runs on railway tracks?", "Train", "Car", "Boat", "Aeroplane", "Trains run on railway tracks."},
+            {"Which vehicle is used by firefighters?", "Fire engine", "School bus", "Sailboat", "Bicycle", "Fire engines help firefighters reach fires."},
+            {"Which vehicle can travel under water?", "Submarine", "Aeroplane", "Tractor", "Rickshaw", "A submarine can travel underwater."},
+        });
+        addBookTopic("Jobs", new String[][]{
+            {"Who teaches children at school?", "Teacher", "Doctor", "Farmer", "Pilot", "A teacher helps children learn."},
+            {"Who treats sick people?", "Doctor", "Chef", "Driver", "Tailor", "A doctor helps sick people."},
+            {"Who grows crops?", "Farmer", "Pilot", "Singer", "Postman", "A farmer grows crops."},
+            {"Who flies an aeroplane?", "Pilot", "Dentist", "Baker", "Plumber", "A pilot flies an aeroplane."},
+            {"Who brings letters to our homes?", "Postperson", "Chef", "Carpenter", "Guard", "A postperson delivers letters."},
+            {"Who stitches our clothes?", "Tailor", "Doctor", "Firefighter", "Teacher", "A tailor stitches clothes."},
+            {"Who puts out fires?", "Firefighter", "Farmer", "Artist", "Shopkeeper", "Firefighters help put out fires."},
+        });
+        addBookTopic("Where Are They Going?", new String[][]{
+            {"Where does a student go to learn?", "School", "Hospital", "Airport", "Farm", "Students go to school to learn."},
+            {"Where do we go to see a doctor?", "Hospital", "Cinema", "Playground", "Library", "A hospital provides medical care."},
+            {"Where do we go to buy vegetables?", "Market", "Airport", "School", "Museum", "We buy vegetables at a market."},
+            {"Where do people go to catch a train?", "Railway station", "Post office", "Zoo", "Beach", "People board trains at railway stations."},
+            {"Where do we borrow books?", "Library", "Garage", "Kitchen", "Stadium", "A library lends books."},
+            {"Where do we go to watch a movie?", "Cinema", "Bank", "Farm", "Hospital", "A cinema shows movies."},
+            {"Where do aeroplanes take off and land?", "Airport", "Bus stop", "Harbour", "Market", "Aeroplanes use airports."},
+        });
+        addBookTopic("Fun and Games", new String[][]{
+            {"Which game is played with a bat and ball?", "Cricket", "Chess", "Ludo", "Carrom", "Cricket is played with a bat and ball."},
+            {"Which game uses black and white squares?", "Chess", "Football", "Swimming", "Hide-and-seek", "Chess is played on a board with black and white squares."},
+            {"Which game do we play by kicking a ball into a goal?", "Football", "Badminton", "Carrom", "Ludo", "Players kick the ball to score goals in football."},
+            {"Which game uses a shuttlecock?", "Badminton", "Cricket", "Basketball", "Chess", "Badminton is played with a shuttlecock."},
+            {"Which game has snakes and ladders?", "Snakes and Ladders", "Hockey", "Tennis", "Football", "Snakes and Ladders is a board game."},
+            {"Which game is played by jumping over a rope?", "Skipping", "Chess", "Carrom", "Cricket", "Skipping uses a rope."},
+            {"What should we do before playing outdoor games?", "Warm up", "Push friends", "Skip water", "Ignore safety", "Warming up helps prepare our bodies."},
+        });
+        addBookTopic("Bats and Balls", new String[][]{
+            {"Which sport uses a bat and wickets?", "Cricket", "Football", "Hockey", "Swimming", "Cricket uses a bat, ball and wickets."},
+            {"How many players are on the field for one cricket team?", "Eleven", "Five", "Seven", "Nine", "A cricket team has eleven players."},
+            {"Which sport uses a racket and a small ball over a net?", "Tennis", "Cricket", "Football", "Kabaddi", "Tennis players use rackets and a ball."},
+            {"Which sport uses a large ball and a hoop?", "Basketball", "Cricket", "Badminton", "Chess", "Basketball players aim to throw the ball through a hoop."},
+            {"What do we use to hit a ball in baseball?", "Bat", "Spoon", "Racket", "Stick of chalk", "A bat is used in baseball."},
+            {"Which sport uses a bat and a ball on a table?", "Table tennis", "Football", "Hockey", "Swimming", "Table tennis is played on a table with small bats."},
+            {"What should we wear to protect our head while batting?", "Helmet", "Scarf", "Slippers", "Tie", "A helmet protects a batter's head."},
+        });
+        addBookTopic("Making Music", new String[][]{
+            {"Which instrument has black and white keys?", "Piano", "Drum", "Flute", "Cymbals", "A piano has black and white keys."},
+            {"Which instrument do we beat with our hands or sticks?", "Drum", "Flute", "Violin", "Harmonium", "A drum makes sound when it is struck."},
+            {"Which instrument is played by blowing air?", "Flute", "Tabla", "Drum", "Guitar", "A flute is a wind instrument."},
+            {"Which instrument has strings that we pluck?", "Guitar", "Drum", "Trumpet", "Flute", "A guitar has strings."},
+            {"Which Indian instrument has two hand-played drums?", "Tabla", "Piano", "Flute", "Violin", "Tabla is a pair of hand drums."},
+            {"What do we call a person who sings?", "Singer", "Painter", "Driver", "Farmer", "A singer uses their voice to make music."},
+            {"What helps us keep the beat in a song?", "Rhythm", "Colour", "Shape", "Smell", "Rhythm is the pattern of beats in music."},
+        });
+        addBookTopic("The Five Senses", new String[][]{
+            {"Which sense organ helps us see?", "Eyes", "Ears", "Nose", "Tongue", "Our eyes help us see."},
+            {"Which sense organ helps us hear?", "Ears", "Eyes", "Skin", "Hands", "Our ears help us hear sounds."},
+            {"Which sense organ helps us smell?", "Nose", "Tongue", "Eyes", "Feet", "Our nose helps us smell."},
+            {"Which body part helps us taste food?", "Tongue", "Elbow", "Knee", "Hair", "Our tongue helps us taste."},
+            {"Which sense helps us feel hot, cold and touch?", "Touch", "Hearing", "Sight", "Smell", "Our skin helps us feel touch and temperature."},
+            {"What do we use to listen to music?", "Ears", "Nose", "Eyes", "Teeth", "We hear music with our ears."},
+            {"Which sense helps us know a flower smells sweet?", "Smell", "Sight", "Hearing", "Touch", "Our nose helps us smell a flower."},
+        });
+        addBookTopic("Materials", new String[][]{
+            {"What material is a window often made of?", "Glass", "Cotton", "Wool", "Paper", "Many windows are made of glass."},
+            {"What material comes from sheep?", "Wool", "Plastic", "Glass", "Iron", "Sheep provide wool."},
+            {"Which material is used to make many books?", "Paper", "Stone", "Rubber", "Glass", "Paper is used to make many books."},
+            {"Which material is strong and used to make gates?", "Metal", "Cotton", "Paper", "Wool", "Metal is strong and is used for gates."},
+            {"Which material comes from trees and is used for furniture?", "Wood", "Glass", "Plastic", "Wool", "Wood comes from trees."},
+            {"Which material can stretch and is used in rubber bands?", "Rubber", "Glass", "Stone", "Paper", "Rubber can stretch."},
+            {"Which material is soft and used to make many clothes?", "Cotton", "Brick", "Steel", "Glass", "Cotton is a soft natural fibre."},
+        });
+        addBookTopic("Things We Use", new String[][]{
+            {"Which object helps us tell the time?", "Clock", "Plate", "Pillow", "Shoe", "A clock tells us the time."},
+            {"Which object do we use to write with?", "Pencil", "Spoon", "Comb", "Cup", "We use a pencil to write."},
+            {"Which object helps us cut paper?", "Scissors", "Pillow", "Bottle", "Brush", "Scissors are used to cut paper."},
+            {"Which object do we use to clean our teeth?", "Toothbrush", "Fork", "Ruler", "Eraser", "A toothbrush cleans our teeth."},
+            {"Which object helps us see our reflection?", "Mirror", "Book", "Bag", "Chair", "A mirror shows our reflection."},
+            {"Which object keeps water for drinking?", "Bottle", "Pencil", "Shoe", "Toy car", "A bottle can hold drinking water."},
+            {"Which object helps us measure a line?", "Ruler", "Spoon", "Plate", "Blanket", "A ruler measures length."},
+        });
+        addBookTopic("Computers", new String[][]{
+            {"Which part of a computer shows pictures and words?", "Monitor", "Mouse", "Keyboard", "Speaker", "The monitor displays pictures and words."},
+            {"Which device helps us type letters?", "Keyboard", "Monitor", "Speaker", "Printer", "We type using a keyboard."},
+            {"Which device moves the pointer on a computer?", "Mouse", "Printer", "Speaker", "Monitor", "A mouse moves the pointer."},
+            {"Which machine prints words on paper?", "Printer", "Monitor", "Mouse", "Keyboard", "A printer prints on paper."},
+            {"What do we use to listen to sound from a computer?", "Speakers", "Keyboard", "Mouse pad", "Printer", "Speakers play sound."},
+            {"Which part is often called the brain of the computer?", "CPU", "Monitor", "Mouse", "Speaker", "The CPU processes instructions."},
+            {"What should we do before using a computer?", "Use it with an adult's guidance", "Eat over the keyboard", "Pull the wires", "Touch wet hands to it", "Children should use devices safely with adult guidance."},
+        });
+        addBookTopic("Stories", new String[][]{
+            {"Who is the main person or animal in a story called?", "Character", "Page number", "Cover", "Title only", "A character takes part in a story."},
+            {"What do we call the place where a story happens?", "Setting", "Ending", "Letter", "Picture frame", "The setting is where a story takes place."},
+            {"What do we learn from a story?", "A message or lesson", "A shoe size", "A weather report", "A price tag", "Many stories teach us a lesson."},
+            {"What is the beginning of a story?", "The part that starts it", "The last page only", "The book cover", "The answer key", "The beginning introduces the story."},
+            {"Who writes a story?", "Author", "Reader only", "Printer only", "Shopkeeper", "An author writes a story."},
+            {"What do pictures help us do in a storybook?", "Understand the story", "Cook food", "Measure height", "Tell temperature", "Pictures help us understand what is happening."},
+            {"What should we do after reading a story?", "Think about what happened", "Tear the pages", "Hide the book", "Draw on every page", "Thinking about a story helps us understand it."},
+        });
+        addBookTopic("Rhymes", new String[][]{
+            {"What is a rhyme?", "Words with similar ending sounds", "Words with opposite meanings", "A number", "A drawing", "Rhyming words have similar ending sounds."},
+            {"Which word rhymes with cat?", "Hat", "Dog", "Sun", "Pen", "Cat and hat rhyme."},
+            {"Which word rhymes with sun?", "Fun", "Tree", "Book", "Cup", "Sun and fun rhyme."},
+            {"Which word rhymes with cake?", "Lake", "Ball", "Fish", "Moon", "Cake and lake rhyme."},
+            {"Which word rhymes with star?", "Car", "Tree", "Hen", "Cup", "Star and car rhyme."},
+            {"What do we often clap to in a rhyme?", "The beat", "The colour", "The smell", "The size", "Rhymes often have a rhythm or beat."},
+            {"What can help us remember a rhyme?", "Saying it aloud", "Closing the book forever", "Hiding the words", "Skipping every line", "Saying a rhyme aloud helps us remember it."},
+        });
+        addBookTopic("Story Creatures", new String[][]{
+            {"Which creature is a horse with a horn in stories?", "Unicorn", "Dragon", "Mermaid", "Giant", "A unicorn is a mythical horse-like creature with one horn."},
+            {"Which story creature is often shown breathing fire?", "Dragon", "Fairy", "Mermaid", "Elf", "Dragons are imaginary creatures in many stories."},
+            {"Which imaginary creature is half human and half fish?", "Mermaid", "Unicorn", "Giant", "Dwarf", "A mermaid is shown with a human upper body and fish tail."},
+            {"Which tiny magical creature is often shown with wings?", "Fairy", "Dinosaur", "Shark", "Camel", "Fairies are imaginary magical beings."},
+            {"Which huge imaginary person appears in many fairy tales?", "Giant", "Mouse", "Sparrow", "Frog", "A giant is a very large imaginary person."},
+            {"Which creature changes from a frog-like tadpole as it grows?", "Frog", "Dragon", "Unicorn", "Mermaid", "A frog is a real animal, not a mythical creature."},
+            {"Are dragons real animals?", "No, they are imaginary", "Yes, they live in every garden", "They are birds", "They are fish", "Dragons are imaginary creatures in stories."},
+        });
+        addBookTopic("Cartoons and Movies", new String[][]{
+            {"Who makes drawings move in a cartoon?", "Animation", "Gardening", "Cooking", "Painting a wall", "Animation makes drawings or models appear to move."},
+            {"What do we call the people who act in a movie?", "Actors", "Farmers", "Pilots", "Tailors", "Actors perform in movies."},
+            {"Where do many people watch movies on a big screen?", "Cinema", "Library", "Hospital", "Farm", "A cinema is a place to watch films."},
+            {"What should we do if a cartoon shows unsafe behaviour?", "Not copy it", "Copy every action", "Try dangerous stunts", "Ignore adults", "We should not copy unsafe actions from cartoons."},
+            {"What tells us the name of a movie?", "Title", "Ticket colour", "Seat number", "Screen size", "The title is the name of a movie."},
+            {"Who directs a movie?", "Director", "Audience", "Ticket seller", "Driver", "A director guides how a movie is made."},
+            {"What should we choose to watch?", "Age-appropriate programmes", "Anything without asking", "Only very loud videos", "Unknown links", "Children should watch age-appropriate content with guidance."},
+        });
+        addBookTopic("Sounds", new String[][]{
+            {"What makes a sound when we clap?", "Our hands", "Our hair", "Our shoes only", "Our shadow", "Clapping hands makes a sound."},
+            {"Which animal makes a moo sound?", "Cow", "Cat", "Dog", "Duck", "A cow says moo."},
+            {"Which object rings when someone calls?", "Telephone", "Pillow", "Plate", "Book", "A telephone rings to alert us to a call."},
+            {"What do we call a sound that is too loud and unwanted?", "Noise", "Music", "Silence", "Whisper", "Unwanted loud sound is noise."},
+            {"Which instrument makes a sound when its strings are plucked?", "Guitar", "Drum", "Bell", "Flute", "A guitar makes sound from vibrating strings."},
+            {"What do we use to hear sounds?", "Ears", "Eyes", "Nose", "Tongue", "Our ears help us hear."},
+            {"What should we do near very loud sounds?", "Protect our ears and move away", "Stand next to the speaker", "Shout louder", "Put objects in our ears", "Very loud sounds can hurt our hearing."},
+        });
+        addBookTopic("How Many?", new String[][]{
+            {"How many days are there in a week?", "Seven", "Five", "Ten", "Twelve", "There are seven days in a week."},
+            {"How many months are there in a year?", "Twelve", "Ten", "Seven", "Four", "There are twelve months in a year."},
+            {"How many legs does a spider have?", "Eight", "Six", "Four", "Two", "A spider has eight legs."},
+            {"How many wheels does a bicycle usually have?", "Two", "One", "Three", "Four", "A bicycle usually has two wheels."},
+            {"How many sides does a triangle have?", "Three", "Four", "Five", "Six", "A triangle has three sides."},
+            {"How many fingers are on one hand, including the thumb?", "Five", "Four", "Six", "Ten", "One hand has five digits."},
+            {"How many eyes do most people have?", "Two", "One", "Three", "Four", "Most people have two eyes."},
+        });
+        addBookTopic("Pairs", new String[][]{
+            {"Which two things make a pair of shoes?", "Left shoe and right shoe", "Two hats", "Two books", "Two spoons", "Shoes are usually used as a left-right pair."},
+            {"Which two things make a pair of gloves?", "One for each hand", "Two socks", "Two caps", "Two plates", "Gloves are worn on both hands."},
+            {"Which two things make a pair of socks?", "One for each foot", "Two shirts", "Two bags", "Two cups", "Socks are worn on both feet."},
+            {"Which two body parts help us see as a pair?", "Eyes", "Ears", "Hands", "Feet", "We have two eyes."},
+            {"Which two body parts help us hear as a pair?", "Ears", "Noses", "Mouths", "Chins", "We have two ears."},
+            {"Which two things are a matching pair?", "Two identical mittens", "A spoon and a shoe", "A book and a banana", "A cup and a tree", "A matching pair has two things that go together."},
+            {"If you have one pair of apples, how many apples do you have?", "Two", "One", "Three", "Four", "One pair means two."},
+        });
+        addBookTopic("Day and Night", new String[][]{
+            {"What gives us daylight?", "Sun", "Moon", "Stars", "Lamp post", "The Sun lights our day."},
+            {"When do we usually see many stars?", "At night", "At noon", "At breakfast only", "In a cupboard", "Stars are easier to see at night."},
+            {"What do many people do at night?", "Sleep", "Go to school", "Eat breakfast", "Watch sunrise", "Many people sleep at night."},
+            {"What do we call the time when the Sun rises?", "Morning", "Midnight", "Evening", "Night", "Sunrise happens in the morning."},
+            {"What do we call the time when the Sun sets?", "Evening", "Morning", "Noon", "Midnight", "Sunset happens in the evening."},
+            {"Which object can we see in the sky during both day and night sometimes?", "Moon", "Rainbow only", "Streetlight", "Cloud shadow", "The Moon can sometimes be seen during the day too."},
+            {"Why does day and night happen?", "Earth spins", "The Sun switches off", "The Moon makes darkness", "Clouds cover the Earth", "Earth's rotation causes day and night."},
+        });
+        addBookTopic("Odd One Out", new String[][]{
+            {"Which one is not a fruit?", "Carrot", "Apple", "Mango", "Banana", "Carrot is a vegetable; the others are fruits."},
+            {"Which one is not a bird?", "Tiger", "Parrot", "Crow", "Peacock", "Tiger is a mammal, not a bird."},
+            {"Which one is not used for writing?", "Spoon", "Pencil", "Pen", "Crayon", "A spoon is not a writing tool."},
+            {"Which one does not belong with water transport?", "Aeroplane", "Boat", "Ship", "Ferry", "An aeroplane travels in the air."},
+            {"Which one is not a season?", "Table", "Summer", "Winter", "Monsoon", "A table is an object, not a season."},
+            {"Which one is not a sense organ?", "Elbow", "Eye", "Ear", "Nose", "The elbow is not a sense organ."},
+            {"Which one is not a shape?", "Banana", "Circle", "Square", "Triangle", "Banana is a fruit, not a geometric shape."},
+        });
+        addBookTopic("My India", new String[][]{
+            {"What is the capital of India?", "New Delhi", "Mumbai", "Kolkata", "Chennai", "New Delhi is the capital of India."},
+            {"What is the currency of India?", "Indian rupee", "Dollar", "Euro", "Yen", "The Indian rupee is India's currency."},
+            {"What is the national flag of India called?", "Tiranga", "Union Jack", "Maple Leaf", "Stars and Stripes", "India's national flag is called the Tiranga."},
+            {"Which is the national animal of India?", "Bengal tiger", "Lion", "Elephant", "Horse", "The Bengal tiger is India's national animal."},
+            {"Which is the national bird of India?", "Peacock", "Parrot", "Crow", "Eagle", "The Indian peacock is the national bird."},
+            {"Which is the national flower of India?", "Lotus", "Rose", "Lily", "Tulip", "The lotus is India's national flower."},
+            {"What is the national anthem of India?", "Jana Gana Mana", "Vande Mataram", "Twinkle Twinkle", "Happy Birthday", "Jana Gana Mana is India's national anthem."},
+        });
+        addBookTopic("Famous Indians", new String[][]{
+            {"Who is known as the Father of the Nation in India?", "Mahatma Gandhi", "Jawaharlal Nehru", "Sardar Patel", "Bhagat Singh", "Mahatma Gandhi is widely called the Father of the Nation in India."},
+            {"Who was India's first Prime Minister?", "Jawaharlal Nehru", "Mahatma Gandhi", "A. P. J. Abdul Kalam", "Sardar Patel", "Jawaharlal Nehru was India's first Prime Minister."},
+            {"Who was known as the Iron Man of India?", "Sardar Vallabhbhai Patel", "Rabindranath Tagore", "C. V. Raman", "Sachin Tendulkar", "Sardar Patel is known as the Iron Man of India."},
+            {"Who was India's first woman Prime Minister?", "Indira Gandhi", "Sarojini Naidu", "Kalpana Chawla", "Mother Teresa", "Indira Gandhi was India's first woman Prime Minister."},
+            {"Who was a famous Indian scientist and former President known as the Missile Man?", "A. P. J. Abdul Kalam", "C. V. Raman", "Homi Bhabha", "Vikram Sarabhai", "Dr A. P. J. Abdul Kalam was known as the Missile Man of India."},
+            {"Who wrote India's national anthem?", "Rabindranath Tagore", "Bankim Chandra Chatterjee", "Premchand", "Sarojini Naidu", "Rabindranath Tagore wrote Jana Gana Mana."},
+            {"Who was a famous Indian woman astronaut?", "Kalpana Chawla", "Indira Gandhi", "Sarojini Naidu", "M. S. Subbulakshmi", "Kalpana Chawla was an Indian-born astronaut."},
+        });
+        addBookTopic("Reading Signs", new String[][]{
+            {"What does a red traffic light mean?", "Stop", "Go faster", "Turn anywhere", "Play", "A red traffic light means stop."},
+            {"What does a green traffic light mean?", "Go when safe", "Stop forever", "Run across", "Park anywhere", "Green means go when the road is clear and safe."},
+            {"What does a sign with a walking person usually show?", "Pedestrian crossing", "No food", "Airport", "Hospital bed", "It marks a place where people may cross the road."},
+            {"What does a sign with the letter P crossed out mean?", "No parking", "Parking allowed", "Playground", "Pet shop", "A crossed-out P means no parking."},
+            {"What does a sign with a hospital symbol tell us?", "Hospital nearby", "Zoo nearby", "Beach nearby", "Cinema nearby", "A hospital sign points to medical help."},
+            {"Why should we read signs on the road?", "To stay safe", "To decorate the road", "To play games", "To make noise", "Road signs give safety instructions and information."},
+            {"What should we do before crossing a road?", "Look both ways and use a crossing", "Run without looking", "Close our eyes", "Play on the road", "Look both ways and cross at a safe crossing."},
+        });
+        addBookTopic("Houses of Prayer", new String[][]{
+            {"Where do Hindus commonly worship?", "Temple", "Mosque", "Church", "Gurdwara", "A temple is a place of worship for many Hindus."},
+            {"Where do Muslims commonly pray?", "Mosque", "Temple", "Church", "Gurdwara", "A mosque is a place where Muslims pray."},
+            {"Where do Christians commonly pray?", "Church", "Temple", "Mosque", "Gurdwara", "A church is a place of worship for Christians."},
+            {"Where do Sikhs commonly worship?", "Gurdwara", "Church", "Mosque", "Temple", "A gurdwara is a Sikh place of worship."},
+            {"What should we do when visiting a place of worship?", "Be respectful and quiet", "Shout loudly", "Run around", "Make a mess", "We should behave respectfully in places of worship."},
+            {"What should we do before entering some places of worship?", "Follow the place's rules", "Ignore signs", "Wear muddy shoes everywhere", "Push others", "Different places of worship have different customs and rules."},
+            {"Can people of different faiths deserve respect?", "Yes, everyone deserves respect", "No", "Only friends", "Only adults", "We should respect people of all faiths."},
+        });
+        addBookTopic("Homes, Forts, Towers and Bridges", new String[][]{
+            {"What is a strong building where kings lived and stayed safe called?", "Fort", "Tent", "Shop", "School", "A fort was built to protect people and rulers."},
+            {"What is a very tall structure often used to see far away called?", "Tower", "Pond", "Tunnel", "Garden", "A tower is a tall structure."},
+            {"What helps people cross over a river or road?", "Bridge", "Wall", "Roof", "Fence", "A bridge helps people cross an obstacle."},
+            {"Which famous fort is in Delhi?", "Red Fort", "Golden Temple", "India Gate", "Charminar", "The Red Fort is a famous monument in Delhi."},
+            {"Which famous bridge connects places across the sea in Mumbai?", "Bandra-Worli Sea Link", "Howrah Bridge", "Lakshman Jhula", "Pamban Bridge", "The Bandra-Worli Sea Link is a well-known sea bridge in Mumbai."},
+            {"What do we call a small bridge for people to walk across?", "Footbridge", "Railway engine", "Tunnel", "Chimney", "A footbridge is made for people walking."},
+            {"Why were forts built long ago?", "For safety and defence", "For swimming", "For growing crops", "For flying planes", "Forts helped protect towns and rulers."},
+        });
+    }
+
+    // Each textbook chapter gets 21 practice items from seven core facts.
+    // Wording changes across three prompts; answers and explanations stay child-friendly.
+    private void addBookTopic(String topic, String[][] facts) {
+        String[] starts = new String[]{"", "Choose the correct answer: ", "Think and answer: "};
+        for (String[] f : facts) {
+            for (String start : starts) {
+                add(topic, start + f[0], new String[]{f[1], f[2], f[3], f[4]}, 0, f[5]);
+            }
+        }
+    }
     private void add(String t, String q, String[] o, int a, String e) {
         allQuestions.add(new Question(t, q, o, a, e));
     }
@@ -517,6 +857,7 @@ public class MainActivity extends Activity {
     private void openModule(String module) {
         currentModule = module;
         if (module.equals("GK")) { showTopics(); return; }
+        if (module.equals("Maths") && selectedProfile.equals("Twinkle")) { showTwinkleMathTopics(); return; }
         if (module.equals("Writing")) { showWritingStudio(); return; }
         base();
         boolean h = selectedProfile.equals("Harishri");
@@ -534,7 +875,6 @@ public class MainActivity extends Activity {
             if (!h) moduleLesson("वाक्य पढ़ो", "छोटे वाक्य समझो", buildHindiSentences());
         } else if (module.equals("Maths")) {
             moduleLesson("🔢 Number explorer", "Count, compare and number names", buildCounting(h));
-            if (h) addNumberNamesCard();
             moduleLesson("➕ Addition workshop", "Objects and number sums", buildAddition(h));
             moduleLesson("➖ Subtraction station", "Take away and find what remains", buildSubtraction(h));
             if (!h) {
@@ -549,6 +889,132 @@ public class MainActivity extends Activity {
         }
         Button home = bigButton("← LEARNING WORLD", ink); content.addView(home, match());
         home.setOnClickListener(v -> showLearningHome());
+    }
+
+    private void showTwinkleMathTopics() {
+        base();
+        addHero("🔢 Maths Kingdom", "Choose a chapter. Learn first, then practise!");
+        String[][] topics = {
+            {"Learning Basics", "Counting, number recognition and simple maths"},
+            {"Ordinal Numbers", "First, second, third and positions"},
+            {"Numbers Up to 50", "Read, count and understand numbers to 50"},
+            {"Shapes", "Recognise flat and solid shapes"},
+            {"Numbers Up to 100", "Tens, ones and number names to 100"},
+            {"Numerals on Abacus", "See tens and ones with beads"},
+            {"Comparison of Numbers", "Greater than, smaller than and equal"},
+            {"Ordering of Numbers", "Arrange numbers from small to big"},
+            {"Addition of Three Numbers", "Add three groups step by step"},
+            {"Multiplication", "Equal groups and repeated addition"},
+            {"Data Handling", "Read simple picture and tally charts"},
+            {"Money", "Recognise rupees and add small amounts"},
+            {"Time", "Clock, hours, days and daily routine"},
+            {"Measurement", "Long/short, heavy/light and units"}
+        };
+        for (int i=0;i<topics.length;i++) {
+            final String topic=topics[i][0];
+            LinearLayout b=cardBox(i%2==0?0xFFFFF3E4:0xFFEAF5FF);
+            b.addView(label("📘  "+(i+1)+". "+topic,17,ink,true));
+            addGap(b,4); b.addView(label(topics[i][1]+" • 30 questions",13,muted,false));
+            content.addView(b,match()); addGap(content,8);
+            b.setOnClickListener(v->{ArrayList<Question> pool=new ArrayList<>();for(Question q:twinkleMathQuestions)if(q.topic.equals("Maths • "+topic))pool.add(q);startRun(randomSample(pool,30),false);});
+        }
+        addGap(content,8);
+        Button mixed=bigButton("🌟 MIXED MATHS CHALLENGE • 30 QUESTIONS",purple);
+        content.addView(mixed,match());
+        mixed.setOnClickListener(v->startRun(randomSample(twinkleMathQuestions,30),false));
+        addGap(content,8);
+        Button back=bigButton("← LEARNING WORLD",ink);content.addView(back,match());back.setOnClickListener(v->showLearningHome());
+    }
+
+    private void mathQ(String topic,String question,String a,String b,String c,String d,int answer,String teach) {
+        twinkleMathQuestions.add(new Question("Maths • "+topic,question,new String[]{a,b,c,d},answer,
+                "Class 1 friends, let's understand. "+teach));
+    }
+
+    private void buildTwinkleMaths() {
+        // 1. Learning Basics — 21 questions
+        String t="Learning Basics";
+        String[][] basics={
+          {"Which number comes after 4?","3","5","6","2","1","Start at 4 and count one more: 5 comes next."},
+          {"Which number comes before 8?","7","9","6","10","0","Count backwards from 8: 7 comes just before it."},
+          {"How many sides does a triangle have?","2","3","4","5","1","A triangle has three straight sides. Count them: one, two, three."},
+          {"Which is the biggest number?","6","2","9","4","2","Compare the numbers. Nine is more than six, four and two."},
+          {"Which is the smallest number?","8","3","5","7","1","Three is the smallest because it has the least value."},
+          {"How many fingers are on one hand?","4","5","6","10","1","Count the fingers on one hand: one to five."},
+          {"What is 2 + 1?","2","3","4","1","1","Start with two. Add one more: three."},
+          {"What is 5 - 1?","3","4","5","6","1","Five take away one leaves four."},
+          {"Which number is even?","3","5","8","7","2","Eight can be shared into pairs with none left over."},
+          {"Which number is odd?","2","4","7","8","2","Seven cannot be split into equal pairs; one is left over."},
+          {"How many days are in one week?","5","6","7","8","2","A week has seven days. Say them: Monday to Sunday."},
+          {"How many wheels does a bicycle have?","1","2","3","4","1","A bicycle has two wheels. Count both wheels."},
+          {"Which comes next: 2, 4, 6, __?","7","8","9","10","1","We are counting by twos: 2, 4, 6, then 8."},
+          {"Which number name is for 10?","Two","Ten","Twelve","Twenty","1","The number 10 is read as ten."},
+          {"What is 0 + 6?","0","5","6","7","2","Adding zero does not change the number. Six stays six."},
+          {"What is 3 + 3?","5","6","7","8","1","Three and three more make six. Count 3, then 4, 5, 6."},
+          {"Which object is round?","Ball","Book","Door","Ruler","0","A ball is round like a sphere."},
+          {"How many corners has a square?","2","3","4","5","2","A square has four corners. Touch each corner as you count."},
+          {"Which is a pair?","2 things","3 things","4 things","5 things","0","A pair means two things together."},
+          {"What comes after 19?","18","20","21","29","1","After nineteen comes twenty."},
+          {"What is 10 + 0?","0","1","10","11","2","Zero more means nothing is added, so the answer remains ten."}
+        };
+        for(String[] q:basics) mathQ(t,q[0],q[1],q[2],q[3],q[4],Integer.parseInt(q[5]),q[6]);
+        for(int i=0;i<9;i++){int a=i+2,b=i+3,sum=a+b;mathQ(t,"Count on: "+a+" + "+b+" = ?", ""+sum,""+(sum+1),""+(sum-1),""+(sum+2),0,"Start at "+a+" and count "+b+" more steps. You reach "+sum+".");}
+
+        // 2. Ordinal Numbers
+        t="Ordinal Numbers";
+        String[] ord={"first","second","third","fourth","fifth","sixth","seventh","eighth","ninth","tenth"};
+        for(int i=0;i<30;i++){int pos=i%10;String scene=i%3==0?"What is the position number ":i%3==1?"In a race, what do we call runner number ":"In a line, who is standing at place ";mathQ(t,scene+(pos+1)+"?",ord[pos],ord[(pos+1)%10],ord[(pos+2)%10],"last",0,"Ordinal numbers tell position. Place "+(pos+1)+" is called "+ord[pos]+".");}
+
+        // 3. Numbers Up to 50
+        t="Numbers Up to 50";
+        for(int i=0;i<30;i++){int n=10+i;int kind=i%3; if(kind==0) mathQ(t,"What number comes after "+n+"?", ""+(n+1),""+(n-1),""+(n+2),""+(n+3),0,"Count one step forward from "+n+". The next number is "+(n+1)+"."); else if(kind==1) mathQ(t,"What number comes before "+n+"?", ""+(n-1),""+(n+1),""+(n-2),""+(n+2),0,"Count one step back from "+n+". The number before it is "+(n-1)+"."); else mathQ(t,"Which number is greater?", ""+(n+5),""+(n-2),""+(n-4),""+(n-6),0,"The number with the larger value is greater. "+(n+5)+" is the greatest here.");}
+
+        // 4. Shapes
+        t="Shapes";
+        String[][] shapes={{"How many sides has a triangle?","3","4","5","0","0","A triangle has three sides."},{"How many sides has a square?","4","3","5","6","0","A square has four equal sides."},{"Which shape has no corners?","Circle","Square","Triangle","Rectangle","0","A circle is round and has no corners."},{"Which shape has 4 sides, with opposite sides equal?","Rectangle","Triangle","Circle","Oval","0","A rectangle has four sides. Opposite sides are equal."},{"Which shape looks like a dice?","Cube","Sphere","Cone","Cylinder","0","A dice is shaped like a cube. It has six square faces."},{"Which shape looks like a ball?","Sphere","Cube","Cone","Cuboid","0","A ball is like a sphere. It is round all over."},{"Which shape has 5 sides?","Pentagon","Triangle","Square","Hexagon","0","A pentagon has five sides. Penta means five."},{"Which shape has 6 sides?","Hexagon","Pentagon","Octagon","Triangle","0","A hexagon has six sides."},{"Which shape has 8 sides?","Octagon","Hexagon","Pentagon","Square","0","An octagon has eight sides."},{"Which shape looks like an ice-cream cone?","Cone","Cube","Sphere","Cylinder","0","A cone has a round base and one pointed top."},{"Which shape looks like a tin can?","Cylinder","Cone","Cube","Sphere","0","A tin can is shaped like a cylinder."}};
+        for(int i=0;i<30;i++){String[] q=shapes[i%shapes.length];mathQ(t,q[0],q[1],q[2],q[3],q[4],Integer.parseInt(q[5]),q[6]);}
+
+        // 5. Numbers Up to 100
+        t="Numbers Up to 100";
+        for(int i=0;i<30;i++){int n=20+i*2;int tens=n/10,ones=n%10; if(i%3==0)mathQ(t,"How many tens are in "+n+"?", ""+tens,""+ones,""+(tens+1),""+(tens+2),0,"In "+n+", the tens digit is "+tens+". So there are "+tens+" tens."); else if(i%3==1)mathQ(t,"What is "+tens+" tens and "+ones+" ones?", ""+n,""+(n+1),""+(n-1),""+(n+10),0,"Put "+tens+" tens ("+(tens*10)+") and "+ones+" ones together: "+n+"."); else mathQ(t,"What number comes after "+n+"?", ""+(n+1),""+(n-1),""+(n+2),""+(n+10),0,"The next number is one more: "+n+" + 1 = "+(n+1)+".");}
+
+        // 6. Numerals on Abacus
+        t="Numerals on Abacus";
+        for(int i=0;i<30;i++){int tens=(i%8)+1,ones=(i*3)%10,n=tens*10+ones; if(i%3==0)mathQ(t,"An abacus shows "+tens+" tens and "+ones+" ones. What number is it?", ""+n,""+(n+10),""+(n-1),""+(tens+ones),0,"Each bead in the tens column is worth ten. "+tens+" tens make "+(tens*10)+". Add "+ones+" ones: "+n+"."); else if(i%3==1)mathQ(t,"How many ones are in the number "+n+"?", ""+ones,""+tens,""+(ones+1),""+(tens+ones),0,"Look at the ones digit on the right. In "+n+" it is "+ones+"."); else mathQ(t,"How many tens are in the number "+n+"?", ""+tens,""+ones,""+(tens+1),""+(tens+2),0,"Look at the tens digit. In "+n+" there are "+tens+" tens.");}
+
+        // 7. Comparison of Numbers
+        t="Comparison of Numbers";
+        for(int i=0;i<30;i++){int a=12+i*2,b=a+(i%2==0?3:-2); if(i%3==0)mathQ(t,"Which number is greater: "+a+" or "+b+"?", ""+Math.max(a,b),""+Math.min(a,b),"They are equal","Cannot say",0,"Compare the tens first, then the ones. "+Math.max(a,b)+" is greater than "+Math.min(a,b)+"."); else if(i%3==1)mathQ(t,"Which number is smaller: "+a+" or "+b+"?", ""+Math.min(a,b),""+Math.max(a,b),"They are equal","Cannot say",0,"The smaller number has less value. "+Math.min(a,b)+" is smaller."); else mathQ(t,"Choose the correct sign: "+a+" __ "+a,"<",">","=","+",2,"Both numbers are the same, so we use the equals sign (=).");}
+
+        // 8. Ordering of Numbers
+        t="Ordering of Numbers";
+        for(int i=0;i<30;i++){int a=5+i,b=a+3,c=a+1; if(i%2==0)mathQ(t,"Which number comes first when arranging "+a+", "+b+", "+c+" from smallest to biggest?", ""+a,""+b,""+c,""+(a-1),0,"Smallest to biggest means start with the least number. Here "+a+" is the smallest."); else mathQ(t,"Which number comes last when arranging "+a+", "+b+", "+c+" from smallest to biggest?", ""+b,""+a,""+c,""+(b+1),0,"When we count from smallest to biggest, the greatest number comes last. Here it is "+b+".");}
+
+        // 9. Addition of Three Numbers
+        t="Addition of Three Numbers";
+        for(int i=0;i<30;i++){int a=i%5+1,b=(i*2)%5+1,c=(i*3)%5+1,sum=a+b+c;mathQ(t,"Add: "+a+" + "+b+" + "+c+" = ?", ""+sum,""+(sum+1),""+(sum-1),""+(sum+2),0,"Add two numbers first: "+a+" + "+b+" = "+(a+b)+". Now add "+c+" more. The answer is "+sum+".");}
+
+        // 10. Multiplication
+        t="Multiplication";
+        for(int i=0;i<30;i++){int groups=i%5+2,each=(i%4)+2,ans=groups*each;mathQ(t,"There are "+groups+" groups with "+each+" apples in each. How many apples altogether?", ""+ans,""+(ans+groups),""+(ans-each),""+(groups+each),0,"Multiplication means equal groups. Add "+each+" apples "+groups+" times: "+ans+".");}
+
+        // 11. Data Handling
+        t="Data Handling";
+        for(int i=0;i<30;i++){int apples=i%5+2,bananas=i%3+1,total=apples+bananas; if(i%3==0)mathQ(t,"A picture chart shows "+apples+" apples and "+bananas+" bananas. How many fruits are there?", ""+total,""+(total+1),""+(total-1),""+apples,0,"Count both groups. "+apples+" apples plus "+bananas+" bananas make "+total+" fruits."); else if(i%3==1)mathQ(t,"There are "+apples+" stars and "+bananas+" moons. Which group has more?", (apples>=bananas?"Stars":"Moons"),(apples>=bananas?"Moons":"Stars"),"Same number","None",0,"Compare "+apples+" with "+bananas+". The group with the larger number has more items."); else mathQ(t,"A tally chart has "+(i+1)+" marks. How many marks are there?", ""+(i+1),""+i,""+(i+2),""+(i+3),0,"Each tally mark counts one. Count all the marks: "+(i+1)+".");}
+
+        // 12. Money
+        t="Money";
+        for(int i=0;i<30;i++){int a=i%5+1,b=(i*2)%5+1,sum=a+b; if(i%3==0)mathQ(t,"You have ₹"+a+" and get ₹"+b+" more. How much do you have?", "₹"+sum,"₹"+(sum+1),"₹"+(sum-1),"₹"+a,0,"Money amounts are added just like numbers. ₹"+a+" + ₹"+b+" = ₹"+sum+"."); else if(i%3==1)mathQ(t,"Which coin has the greater value?", "₹5 coin","₹1 coin","Both equal","No value",0,"Five rupees is more than one rupee, so the ₹5 coin has greater value."); else mathQ(t,"How many ₹1 coins make ₹"+(i+2)+"?", ""+(i+2),""+(i+1),""+(i+3),""+(i+4),0,"Each ₹1 coin is one rupee. So "+(i+2)+" such coins make ₹"+(i+2)+".");}
+
+        // 13. Time
+        t="Time";
+        String[] times={"1 o'clock","2 o'clock","3 o'clock","4 o'clock","5 o'clock","6 o'clock","7 o'clock","8 o'clock","9 o'clock","10 o'clock","11 o'clock","12 o'clock"};
+        for(int i=0;i<30;i++){int h=i%12; if(i%3==0)mathQ(t,"The short hand points to "+(h+1)+" and the long hand points to 12. What time is it?", times[h],times[(h+1)%12],times[(h+2)%12],"Half past "+(h+1),0,"When the long hand points to 12, it is an exact hour. The short hand tells the hour: "+times[h]+"."); else if(i%3==1)mathQ(t,"How many minutes are in one hour?","60","30","24","100",0,"One full hour has 60 minutes. The minute hand takes 60 minutes to go around."); else mathQ(t,"How many days are in a week?","7","5","6","8",0,"A week has seven days: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday and Sunday.");}
+
+        // 14. Measurement
+        t="Measurement";
+        String[][] measures={{"Which is longer?","A metre ruler","A small pencil","Both same","A button","0","A metre ruler is longer than a small pencil."},{"Which is heavier?","A school bag with books","An empty paper","Both same","A feather","0","A bag full of books is heavier than an empty paper."},{"What do we use to measure length?","Ruler","Clock","Cup","Scale for weight","0","A ruler helps us measure how long something is."},{"What do we use to know how heavy something is?","Weighing scale","Clock","Ruler","Calendar","0","A weighing scale tells us how heavy an object is."},{"Which holds more water?","Bucket","Small cup","Both same","Spoon","0","A bucket can hold more water than a small cup."},{"Which is shorter?","Eraser","Door","Tree","Bus","0","An eraser is much shorter than a door, tree or bus."},{"Which unit is used for measuring length?","Centimetre","Litre","Kilogram","Hour","0","We use centimetres to measure length."}};
+        for(int i=0;i<30;i++){String[] q=measures[i%measures.length];mathQ(t,q[0],q[1],q[2],q[3],q[4],Integer.parseInt(q[5]),q[6]);}
     }
 
     private ArrayList<LearningQuestion> buildDailyQuest() {
@@ -667,77 +1133,6 @@ public class MainActivity extends Activity {
         q.add(lq("'राम आम खाता है।' कौन आम खाता है?","वाक्य पढ़ो।","राम","सीता","मोहन",0,"राम आम खाता है।"));
         q.add(lq("'गाय घास खाती है।' गाय क्या खाती है?","वाक्य में उत्तर ढूँढो।","घास","फल","दूध",0,"गाय घास खाती है।"));
         return q;
-    }
-
-    private void addNumberNamesCard() {
-        LinearLayout box = cardBox(0xFFEAF4FF);
-        box.addView(label("🔢 Number names 1–100 • Tap and listen", 18, ink, true));
-        addGap(box, 4);
-        box.addView(label("Tap each digit to hear it. Then hear all digits followed by the complete number name.", 14, muted, false));
-        content.addView(box, match()); addGap(content, 9);
-        box.setOnClickListener(v -> showNumberNames(1));
-    }
-
-    private String[] numberParts(int n) {
-        String[] digits = {"zero","one","two","three","four","five","six","seven","eight","nine"};
-        String value = String.valueOf(n);
-        String[] parts = new String[value.length()];
-        for (int i = 0; i < value.length(); i++) {
-            parts[i] = digits[value.charAt(i) - '0'];
-        }
-        return parts;
-    }
-
-    private String numberName(int n) {
-        String[] ones = {"zero","one","two","three","four","five","six","seven","eight","nine"};
-        String[] teens = {"ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"};
-        String[] tens = {"","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"};
-        if(n<10) return ones[n];
-        if(n<20) return teens[n-10];
-        if(n==100) return "one hundred";
-        return tens[n/10] + (n%10==0 ? "" : " " + ones[n%10]);
-    }
-
-    private void showNumberNames(int number) {
-        final int n=Math.max(1,Math.min(100,number));
-        base();
-        addHero("🔢 Number " + n, "Tap each digit to hear it. The final button speaks each digit, then the complete number name!");
-        addText(""+n, 64, purple, true, Gravity.CENTER);
-        String[] parts=numberParts(n);
-        LinearLayout partsRow=new LinearLayout(this);
-        partsRow.setGravity(Gravity.CENTER);
-        partsRow.setOrientation(LinearLayout.HORIZONTAL);
-        for(int i=0;i<parts.length;i++){
-            final String part=parts[i];
-            Button partButton=bigButton("🔊 " + part, sky);
-            LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(0,dp(64),1);
-            pp.setMargins(dp(4),dp(4),dp(4),dp(4));
-            partsRow.addView(partButton,pp);
-            partButton.setOnClickListener(v->speak(part));
-            if(i<parts.length-1){
-                TextView plus=label("+",24,ink,true);
-                partsRow.addView(plus,new LinearLayout.LayoutParams(dp(28),dp(64)));
-            }
-        }
-        content.addView(partsRow,match());
-        addGap(content,12);
-        Button full=bigButton("🌟 " + numberName(n), purple);
-        content.addView(full,match());
-        full.setOnClickListener(v->speakNumberSequence(parts, numberName(n)));
-        addText("Say the parts first. Now say them together: " + numberName(n) + ".",16,muted,false,Gravity.CENTER);
-        addGap(content,12);
-        LinearLayout nav=new LinearLayout(this); nav.setOrientation(LinearLayout.HORIZONTAL);
-        Button previous=bigButton("← PREVIOUS",ink);
-        Button next=bigButton(n==100?"START AGAIN":"NEXT →",green);
-        nav.addView(previous,new LinearLayout.LayoutParams(0,dp(58),1));
-        nav.addView(next,new LinearLayout.LayoutParams(0,dp(58),1));
-        content.addView(nav,match());
-        previous.setEnabled(n>1);
-        previous.setOnClickListener(v->showNumberNames(n-1));
-        next.setOnClickListener(v->showNumberNames(n==100?1:n+1));
-        Button back=bigButton("← BACK TO MATHS",ink);
-        content.addView(back,match());
-        back.setOnClickListener(v->openModule("Maths"));
     }
 
     private ArrayList<LearningQuestion> buildCounting(boolean ukg) {
@@ -880,16 +1275,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void speakNumberSequence(String[] parts, String completeName) {
-        if (!soundEnabled || speech == null) return;
-        speech.setLanguage(Locale.UK);
-        speech.stop();
-        for (String part : parts) {
-            speech.speak(part, TextToSpeech.QUEUE_ADD, null, "number-part");
-        }
-        speech.speak(completeName, TextToSpeech.QUEUE_ADD, null, "number-complete");
-    }
-
     private void showWritingStudio(){
         base(); addHero("✏️ Writing Studio","Trace letters with your finger, then practise on paper.");
         addCard("Harishri","Start with big English letters and Hindi अक्षर.",0xFFFFF0F5);
@@ -920,17 +1305,54 @@ public class MainActivity extends Activity {
             simpleGkCard("🏡 My little world", "Body parts and everyday things", easy, "My World");
             Button all=bigButton("🌟 MIXED DISCOVERY GAME",purple);content.addView(all,match());all.setOnClickListener(v->startRun(randomSample(easy,4),false));
         } else {
-            addHero("GK Explorer 🧭", "Each topic has 30 questions; play 10 random questions per round.");
+            addHero("GK Explorer 🧭", "Explore school GK chapters • 10 random questions per round.");
+            addHero("🌟 Core GK", "Your original Level 3 topics");
             topicCard("🪔 Festivals of India", "Festival questions", "Festivals of India", 0xFFFFF3E8);
             topicCard("💖 My Body", "Learn about our body", "My Body", 0xFFFFEFF5);
             topicCard("🐣 Animal Baby Names", "Discover animal families", "Animal Baby Names", 0xFFEFFFF7);
-            addHero("🏆 LEVEL 3 • 22 DECEMBER 2026", "9 topics • 30 questions each • 270-question bank!");
             topicCard("📅 Important Days and Dates", "National and world days", "Important Days and Dates", 0xFFEAF4FF);
             topicCard("🇮🇳 National Symbols", "Know India's national symbols", "National Symbols", 0xFFFFF6E5);
             topicCard("🌱 Plants", "Parts of plants and nature", "Plants", 0xFFEFFFF0);
             topicCard("🏛️ Monuments of India", "Famous places and monuments", "Monuments of India", 0xFFF3EEFF);
             topicCard("🏠 Our Houses", "Different kinds of homes", "Our Houses", 0xFFFFF0F2);
             topicCard("🔷 Shapes", "2D and 3D shapes", "Shapes", 0xFFEAFBFA);
+            addHero("📘 SCHOOL BOOK GK", "36 new chapters • 21 questions in each chapter");
+            topicCard("🌌 The Sky", "21 easy practice questions about the sky", "The Sky", 0xFFEAF4FF);
+            topicCard("⛰️ Mountains, Plains and Seas", "21 easy practice questions about mountains, plains and seas", "Mountains, Plains and Seas", 0xFFEFFFF7);
+            topicCard("🌦️ Weather and Seasons", "21 easy practice questions about weather and seasons", "Weather and Seasons", 0xFFFFF6E5);
+            topicCard("🌿 Plants Around Us", "21 easy practice questions about plants around us", "Plants Around Us", 0xFFEFFFF0);
+            topicCard("🌸 Flowers", "21 easy practice questions about flowers", "Flowers", 0xFFFFEFF5);
+            topicCard("🍎 Fruits and Vegetables", "21 easy practice questions about fruits and vegetables", "Fruits and Vegetables", 0xFFFFF3E8);
+            topicCard("🐾 Animals Around Us", "21 easy practice questions about animals around us", "Animals Around Us", 0xFFEFFFF7);
+            topicCard("🦁 Land Animals", "21 easy practice questions about land animals", "Land Animals", 0xFFF3EEFF);
+            topicCard("🐟 Animals That Live in Water", "21 easy practice questions about animals that live in water", "Animals That Live in Water", 0xFFEAFBFA);
+            topicCard("🦋 Animals with Wings", "21 easy practice questions about animals with wings", "Animals with Wings", 0xFFFFF6E5);
+            topicCard("🏡 Homes of Animals", "21 easy practice questions about homes of animals", "Homes of Animals", 0xFFFFF0F2);
+            topicCard("👕 What We Wear", "21 easy practice questions about what we wear", "What We Wear", 0xFFEAF4FF);
+            topicCard("🚗 Cars, Boats and Planes", "21 easy practice questions about cars, boats and planes", "Cars, Boats and Planes", 0xFFEFFFF7);
+            topicCard("👩‍⚕️ Jobs", "21 easy practice questions about jobs", "Jobs", 0xFFFFEFF5);
+            topicCard("🧭 Where Are They Going?", "21 easy practice questions about where are they going?", "Where Are They Going?", 0xFFF3EEFF);
+            topicCard("🎲 Fun and Games", "21 easy practice questions about fun and games", "Fun and Games", 0xFFFFF3E8);
+            topicCard("🏏 Bats and Balls", "21 easy practice questions about bats and balls", "Bats and Balls", 0xFFEAFBFA);
+            topicCard("🎵 Making Music", "21 easy practice questions about making music", "Making Music", 0xFFFFF6E5);
+            topicCard("👀 The Five Senses", "21 easy practice questions about the five senses", "The Five Senses", 0xFFFFEFF5);
+            topicCard("🧱 Materials", "21 easy practice questions about materials", "Materials", 0xFFEAF4FF);
+            topicCard("🧰 Things We Use", "21 easy practice questions about things we use", "Things We Use", 0xFFEFFFF7);
+            topicCard("💻 Computers", "21 easy practice questions about computers", "Computers", 0xFFF3EEFF);
+            topicCard("📖 Stories", "21 easy practice questions about stories", "Stories", 0xFFFFF3E8);
+            topicCard("🎶 Rhymes", "21 easy practice questions about rhymes", "Rhymes", 0xFFEAFBFA);
+            topicCard("🧚 Story Creatures", "21 easy practice questions about story creatures", "Story Creatures", 0xFFFFF6E5);
+            topicCard("🎬 Cartoons and Movies", "21 easy practice questions about cartoons and movies", "Cartoons and Movies", 0xFFFFEFF5);
+            topicCard("🔊 Sounds", "21 easy practice questions about sounds", "Sounds", 0xFFEAF4FF);
+            topicCard("🔢 How Many?", "21 easy practice questions about how many?", "How Many?", 0xFFEFFFF7);
+            topicCard("🧦 Pairs", "21 easy practice questions about pairs", "Pairs", 0xFFFFF3E8);
+            topicCard("🌞 Day and Night", "21 easy practice questions about day and night", "Day and Night", 0xFFFFF6E5);
+            topicCard("🧩 Odd One Out", "21 easy practice questions about odd one out", "Odd One Out", 0xFFEAFBFA);
+            topicCard("🇮🇳 My India", "21 easy practice questions about my india", "My India", 0xFFFFF0F2);
+            topicCard("⭐ Famous Indians", "21 easy practice questions about famous indians", "Famous Indians", 0xFFEFFFF7);
+            topicCard("🚦 Reading Signs", "21 easy practice questions about reading signs", "Reading Signs", 0xFFEAF4FF);
+            topicCard("🛕 Houses of Prayer", "21 easy practice questions about houses of prayer", "Houses of Prayer", 0xFFF3EEFF);
+            topicCard("🏰 Homes, Forts, Towers and Bridges", "21 easy questions about buildings and structures", "Homes, Forts, Towers and Bridges", 0xFFEAF4FF);
             Button all=bigButton("🌟 MIXED GK ADVENTURE",purple);content.addView(all,match());all.setOnClickListener(v->startAll());
         }
         Button back=bigButton("← LEARNING WORLD",ink);content.addView(back,match());back.setOnClickListener(v->showLearningHome());
@@ -993,7 +1415,7 @@ public class MainActivity extends Activity {
     }
 
     private void startAll() {
-        // Mixed GK Adventure draws 100 random questions from the full 270-question bank.
+        // Mixed GK Adventure draws 100 random questions from the complete GK bank.
         startRun(randomSample(allQuestions, 100), false);
     }
 
@@ -1042,7 +1464,18 @@ public class MainActivity extends Activity {
         qText.setLineSpacing(dp(3), 1.0f);
         questionCard.addView(qText);
         content.addView(questionCard, match());
-        addGap(content, 14);
+        addGap(content, 8);
+        if (q.topic.startsWith("Maths • ")) {
+            Button understand = bigButton("💡 UNDERSTAND", sky);
+            understand.setTextSize(13);
+            content.addView(understand, new LinearLayout.LayoutParams(-1, dp(42)));
+            understand.setOnClickListener(v -> new android.app.AlertDialog.Builder(this)
+                    .setTitle("👩‍🏫 Let's learn together!")
+                    .setMessage(q.explanation + "\n\nTry saying the steps aloud, then choose your answer.")
+                    .setPositiveButton("I UNDERSTAND!", (dialog, which) -> {})
+                    .show());
+            addGap(content, 10);
+        } else addGap(content, 6);
 
         addText("CHOOSE ONE ANSWER", 13, muted, true, Gravity.LEFT);
         optionsBox = new LinearLayout(this);

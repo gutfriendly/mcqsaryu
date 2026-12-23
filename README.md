@@ -45,9 +45,17 @@ This is a first integrated learning-game build, not a replacement for school tea
 - Harishri's UKG question bank and its 4-question mixed round are preserved.
 - Competition date: 22 December 2026.
 
+## Twinkle Class 1 Maths Kingdom (added)
+- Added all 14 Maths chapters from the supplied textbook contents: Learning Basics, Ordinal Numbers, Numbers Up to 50, Shapes, Numbers Up to 100, Numerals on Abacus, Comparison of Numbers, Ordering of Numbers, Addition of Three Numbers, Multiplication, Data Handling, Money, Time, and Measurement.
+- Each chapter provides 30 practice questions (420 Maths questions total); the mixed Maths challenge selects 30 random questions.
+- Every Maths question has a small **Understand** button. It opens a child-friendly, step-by-step teacher-style explanation before the child answers.
+- Maths addition is only shown in Twinkle's profile. Harishri's UKG section and the existing GK question bank are unchanged.
 
-## Harishri UKG – Number names 1–100
-- Added a dedicated interactive Number Names lesson in Harishri's Maths section.
-- Each number from 1 to 100 is shown with tappable individual digit buttons. The final button speaks every digit in order, then the complete number name.
-- Examples: 11 → “one”, “one”, then “eleven”; 12 → “one”, “two”, then “twelve”; 21 → “two”, “one”, then “twenty one”; 100 → “one”, “zero”, “zero”, then “one hundred”.
-- Previous/Next navigation lets the child practise in sequence. Harishri's existing UKG learning and Twinkle's GK sections are otherwise unchanged.
+
+## Twinkle — school textbook GK expansion
+- Added all remaining non-duplicate GK chapters visible in the supplied Class 1 textbook contents.
+- Existing Level 3 topics (Festivals, My Body, Animal Baby Names, Monuments of India, etc.) are retained and not duplicated.
+- Added 36 new school-book topics, including The Sky; Mountains, Plains and Seas; Weather and Seasons; Plants Around Us; Flowers; Fruits and Vegetables; Animals Around Us; Land Animals; Animals That Live in Water; Animals with Wings; Homes of Animals; Homes, Forts, Towers and Bridges; What We Wear; Cars, Boats and Planes; Jobs; Where Are They Going?; Fun and Games; Bats and Balls; Making Music; The Five Senses; Materials; Things We Use; Computers; Stories; Rhymes; Story Creatures; Cartoons and Movies; Sounds; How Many?; Pairs; Day and Night; Odd One Out; My India; Famous Indians; Reading Signs; and Houses of Prayer.
+- Each new chapter has at least 21 practice items; the original nine GK topics remain intact.
+- Each topic card starts a short randomized round and shuffles answer options. Mixed GK Adventure draws 100 questions from the complete bank.
+- New school-book GK content is available only in Twinkle's profile. Harishri's separate UKG section is unchanged.
