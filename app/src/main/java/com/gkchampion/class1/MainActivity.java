@@ -1734,8 +1734,13 @@ public class MainActivity extends Activity {
 
         backToQuestion.setOnClickListener(v -> { if (speech != null) speech.stop(); dialog.dismiss(); });
         done.setOnClickListener(v -> { if (speech != null) speech.stop(); dialog.dismiss(); });
+        // Capture the completed lesson text in final values for the click listener.
+        final String listenTeacherLine = teacherLine;
+        final String listenPicture = picture;
+        final String listenTryLine = tryLine;
         listen.setOnClickListener(v -> {
-            if (speech != null) speech.speak(teacherLine + ". " + picture.replace("\n", ". ") + ". " + tryLine,
+            if (speech != null) speech.speak(listenTeacherLine + ". "
+                            + listenPicture.replace("\n", ". ") + ". " + listenTryLine,
                     TextToSpeech.QUEUE_FLUSH, null, "math_lesson");
         });
         dialog.setOnKeyListener((d, keyCode, event) -> {
