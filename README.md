@@ -59,3 +59,19 @@ This is a first integrated learning-game build, not a replacement for school tea
 - Each new chapter has at least 21 practice items; the original nine GK topics remain intact.
 - Each topic card starts a short randomized round and shuffles answer options. Mixed GK Adventure draws 100 questions from the complete bank.
 - New school-book GK content is available only in Twinkle's profile. Harishri's separate UKG section is unchanged.
+
+
+## Maths Kingdom – child-friendly Understand lessons (v8)
+The Understand button now gives a concrete, spoken-teacher-style explanation for every maths question:
+- subtraction uses a Saryu-and-apples take-away story with visible apple groups;
+- pairs are explained as two people/two shoes together;
+- addition uses joining apple groups;
+- multiplication uses equal groups/plates;
+- other chapters use child-friendly examples for ordinal positions, shapes, tens and ones, abacus, comparison, ordering, charts, money, time and measurement.
+
+## v9 – Better teaching interaction and Back navigation
+- Understand lessons now include teacher prompts and a step-by-step child practice routine.
+- Added a Listen button to read the lesson aloud using Android TextToSpeech.
+- Added a visible Back to Learning Home control with confirmation during a quiz.
+- Android system Back during a quiz returns to the selected learner's home instead of closing the app.
+- Android Back outside a quiz returns to the profile chooser while a learner is selected.

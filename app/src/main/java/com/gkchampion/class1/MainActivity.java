@@ -926,9 +926,111 @@ public class MainActivity extends Activity {
         Button back=bigButton("← LEARNING WORLD",ink);content.addView(back,match());back.setOnClickListener(v->showLearningHome());
     }
 
+    private String littleObjects(int count, String emoji) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < Math.min(count, 12); i++) out.append(emoji);
+        return out.toString();
+    }
+
+    // Turn every maths hint into a tiny, concrete classroom story for a Class 1 child.
+    private String kidFriendlyMathExplanation(String topic, String question, String correct, String original) {
+        String q = question.toLowerCase(Locale.US);
+        java.util.regex.Matcher pair = java.util.regex.Pattern.compile("(\\d+)\\s*[-−]\\s*(\\d+)").matcher(question);
+        if ((q.contains("pair") || q.contains("pairs")) && !pair.find()) {
+            return "A pair means TWO things together. Imagine Saryu and one friend standing side by side: 👧🏻👧🏻. "
+                    + "That is one pair because there are 2 people. Two shoes also make one pair: 👟👟. "
+                    + "So whenever you hear 'a pair', remember: pair = 2 things.";
+        }
+        if (pair.find()) {
+            int total = Integer.parseInt(pair.group(1)), take = Integer.parseInt(pair.group(2));
+            if (total <= 10 && take <= total) {
+                int left = total - take;
+                return "Let's use apples! Saryu has " + total + " apples: " + littleObjects(total, "🍎") + ".\n"
+                        + "Now " + take + (take == 1 ? " apple is" : " apples are") + " given away / taken away: "
+                        + littleObjects(take, "🍎") + ".\n"
+                        + "Count the apples still with Saryu: " + littleObjects(left, "🍎") + ".\n"
+                        + "There are " + left + " apples left. Taking away means the number becomes smaller. "
+                        + total + " − " + take + " = " + left + ".";
+            }
+            return "Subtraction means taking away. Start with " + total + ". Take away " + take
+                    + ". Count backwards " + take + " steps: the answer is " + (total-take) + ".";
+        }
+        java.util.regex.Matcher add = java.util.regex.Pattern.compile("(\\d+)\\s*\\+\\s*(\\d+)(?:\\s*\\+\\s*(\\d+))?").matcher(question);
+        if (add.find()) {
+            int x=Integer.parseInt(add.group(1)), y=Integer.parseInt(add.group(2));
+            int z=add.group(3)==null?0:Integer.parseInt(add.group(3));
+            int sum=x+y+z;
+            String story="Imagine Saryu has "+x+" apples "+littleObjects(x,"🍎")+". Her friend gives her "+y
+                    +" more "+littleObjects(y,"🍎")+". Put the groups together and count: "+x+"... ";
+            if(z>0) story += "First "+x+" + "+y+" = "+(x+y)+". Then add "+z+" more "+littleObjects(z,"🍎")+". ";
+            return story+"Addition means putting groups together. "+x+" + "+y+(z>0?" + "+z:"")+" = "+sum+".";
+        }
+        java.util.regex.Matcher groups = java.util.regex.Pattern.compile("(\\d+)\\s*groups?\\s*(?:with|of)\\s*(\\d+)").matcher(q);
+        boolean hasGroups = groups.find();
+        if (hasGroups || topic.equals("Multiplication")) {
+            int g=hasGroups?Integer.parseInt(groups.group(1)):2;
+            int each=hasGroups?Integer.parseInt(groups.group(2)):2;
+            return "Multiplication is a quick way to count equal groups. Imagine "+g+" plates, with "+each
+                    +" apples on every plate. 🍽️ "+littleObjects(each,"🍎")
+                    + " Count "+each+" apples again and again: "+each+" + "+each+(g>2?" + ...":"")
+                    +". There are "+(g*each)+" apples altogether. Equal groups help us multiply!";
+        }
+        if (q.contains("ordinal") || q.contains("position") || q.contains("place") || q.contains("race") || topic.equals("Ordinal Numbers"))
+            return "Ordinal numbers tell us the POSITION or place of someone in a line. Imagine children standing in a queue: "
+                    +"👧🏻 first, 👦🏻 second, 👧🏼 third. First means number 1st, second means 2nd, and third means 3rd. "
+                    +"We are not counting how many children; we are telling who is standing where.";
+        if (q.contains("shape") || topic.equals("Shapes"))
+            return "Let's look around the room! A clock is like a CIRCLE ⏰, a book is like a RECTANGLE 📕, "
+                    +"and a pizza slice is like a TRIANGLE 🍕. Touch the corners and trace the sides with your finger. "
+                    +"A circle has no corners; a triangle has 3 sides; a square has 4 equal sides. "
+                    + original;
+        if (q.contains("abacus") || topic.equals("Numerals on Abacus"))
+            return "Imagine an abacus has two columns. The TENS column is for bundles of ten, and the ONES column is for single beads. "
+                    +"For example, 3 tens means 10 + 10 + 10 = 30. Add 4 single beads and you get 34. "
+                    +"Say it with me: 3 tens and 4 ones make 34. " + original;
+        if (q.contains("greater") || q.contains("smaller") || q.contains("sign") || topic.equals("Comparison of Numbers"))
+            return "Let's compare two piles of toys. The pile with MORE toys has the greater number. The pile with FEWER toys "
+                    +"has the smaller number. The open mouth of the sign faces the bigger number: 8 > 3. "
+                    +"If both piles have the same number, use =. " + original;
+        if (topic.equals("Ordering of Numbers"))
+            return "Imagine children standing from shortest to tallest. We arrange numbers from SMALLEST to BIGGEST in the same way. "
+                    +"First find the number with the fewest value, then the next one, and finish with the biggest. " + original;
+        if (topic.equals("Data Handling") || q.contains("chart") || q.contains("tally"))
+            return "A chart is like counting things in groups. Look at each picture or tally mark one by one. "
+                    +"One picture/mark means one item (unless the chart says otherwise). Count the first group, count the next group, "
+                    +"then put the numbers together if the question asks for the total. " + original;
+        if (topic.equals("Money") || q.contains("₹") || q.contains("coin"))
+            return "Let's play shop! Money helps us buy things. A ₹5 coin is worth five rupees, while a ₹1 coin is worth one rupee. "
+                    +"When we get more money, add the rupees. For example, ₹2 + ₹3 = ₹5. "
+                    +"Count the rupees carefully; the symbol ₹ means rupees. " + original;
+        if (topic.equals("Time") || q.contains("o'clock") || q.contains("minute") || q.contains("hour"))
+            return "Look at a clock. The SHORT hand tells the hour. When the LONG hand points to 12, we say 'o'clock'. "
+                    +"For example, short hand on 4 and long hand on 12 means 4 o'clock. "
+                    +"One hour has 60 minutes. " + original;
+        if (topic.equals("Measurement") || q.contains("longer") || q.contains("heavier") || q.contains("measure"))
+            return "Let's compare real things. Put a pencil beside a ruler to see which is longer. Lift an empty bag and a bag with books "
+                    +"to feel which is heavier. A ruler measures length; a weighing scale measures weight. "
+                    +"We compare objects by looking, lining them up, or weighing them. " + original;
+        if (topic.equals("Addition of Three Numbers"))
+            return "Let's count three little groups. First count the apples in the first group and the second group together. "
+                    +"Then add the third group. You can use your fingers or draw little circles. Addition means joining groups. " + original;
+        if (q.contains("before") || q.contains("after") || q.contains("next") || q.contains("comes"))
+            return "Use a number line. When we move one step to the RIGHT, the number gets one bigger. "
+                    +"When we move one step to the LEFT, the number gets one smaller. Say the numbers aloud as you hop. " + original;
+        if (q.contains("tens") || q.contains("ones") || topic.equals("Numbers Up to 100"))
+            return "Numbers have tens and ones. Think of 24 as 2 bundles of ten and 4 single sticks. "
+                    +"Two tens are 20, and 4 ones are 4. Put them together: 20 + 4 = 24. " + original;
+        if (q.contains("how many") || q.contains("count"))
+            return "Point to each object and count it only once: one, two, three... You can touch each object as you say its number. "
+                    +"The last number you say tells how many objects there are. " + original;
+        return "Let's learn with a small example. Use your fingers, toys, pencils or apples to act out the question. "
+                + original + " Now say the steps aloud and count slowly. The correct answer is " + correct + ".";
+    }
+
     private void mathQ(String topic,String question,String a,String b,String c,String d,int answer,String teach) {
-        twinkleMathQuestions.add(new Question("Maths • "+topic,question,new String[]{a,b,c,d},answer,
-                "Class 1 friends, let's understand. "+teach));
+        String[] choices = new String[]{a,b,c,d};
+        String childExplanation = kidFriendlyMathExplanation(topic, question, choices[answer], teach);
+        twinkleMathQuestions.add(new Question("Maths • "+topic,question,choices,answer,childExplanation));
     }
 
     private void buildTwinkleMaths() {
