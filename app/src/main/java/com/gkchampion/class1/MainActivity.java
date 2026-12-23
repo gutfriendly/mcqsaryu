@@ -19,6 +19,8 @@ import java.util.Locale;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Calendar;
 import java.util.Date;
 import java.text.SimpleDateFormat;
@@ -56,6 +58,7 @@ public class MainActivity extends Activity {
     private final List<Question> twinkleMathQuestions = new ArrayList<>();
     private List<Question> runQuestions = new ArrayList<>();
     private final List<Question> wrongQuestions = new ArrayList<>();
+    private final Map<Integer, Boolean> firstAttemptResults = new HashMap<>();
 
     private int index = 0, score = 0, selected = -1;
     private boolean answered = false, reviewMode = false;
@@ -125,14 +128,15 @@ public class MainActivity extends Activity {
 
     private void handleAppBack() {
         if (isFinishing() || backDialogShowing) return;
+        // During a quiz, Back means go to the previous question/page, not exit the app.
         if (quizActive) {
-            backDialogShowing = true;
-            new android.app.AlertDialog.Builder(this)
-                    .setTitle("Take a break?")
-                    .setMessage("Do you want to leave this quiz? Your place in this round will not be saved.")
-                    .setNegativeButton("KEEP PLAYING", (d, w) -> {})
-                    .setPositiveButton("BACK TO LEARNING", (d, w) -> { quizActive = false; showLearningHome(); })
-                    .setOnDismissListener(d -> backDialogShowing = false).show();
+            if (index > 0) {
+                index--;
+                showQuestion();
+            } else {
+                quizActive = false;
+                showLearningHome();
+            }
             return;
         }
         if (!selectedProfile.isEmpty()) { selectedProfile = ""; showHome(); return; }
@@ -1594,16 +1598,93 @@ public class MainActivity extends Activity {
         answered = false;
         reviewMode = review;
         wrongQuestions.clear();
+        firstAttemptResults.clear();
         showQuestion();
     }
 
 
     private void showBeautifulMathLesson(Question q) {
-        String[] chunks = q.explanation.split("\\n\\n");
-        String story = chunks.length > 0 ? chunks[0].trim() : q.explanation.trim();
-        String tryTogether = chunks.length > 1 ? chunks[1].trim()
-                : "Use your fingers, little toys or a drawing. Count slowly and tell me how you found the answer.";
+        // Keep the lesson suitable for a Class 1 child: one tiny explanation,
+        // one concrete picture/example, and one simple question. No theory dump.
+        String topic = q.topic.replace("Maths • ", "");
+        String teacherLine = "Look at this with me!";
+        String picture = "";
+        String tryLine = "Can you show me with your fingers?";
+        switch (topic) {
+            case "Multiplication":
+                teacherLine = "Two plates. Two apples on each plate.";
+                picture = "🍽️  🍎🍎     🍽️  🍎🍎\n\nCount them: 1, 2 ... 3, 4.\n\n2 groups of 2 make 4 apples!";
+                tryLine = "Now imagine 2 plates with 3 bananas on each. How many bananas?";
+                break;
+            case "Addition": case "Addition of Three Numbers":
+                teacherLine = "Saryu has 2 apples. I give her 1 more.";
+                picture = "🍎🍎  +  🍎  =  🍎🍎🍎\n\nCount all together: 1, 2, 3.\n\nSo, 2 + 1 = 3!";
+                tryLine = "You have 3 toys and get 1 more. How many now?";
+                break;
+            case "Subtraction":
+                teacherLine = "You have 5 apples. You give 1 apple away.";
+                picture = "🍎🍎🍎🍎🍎  −  🍎\n\nCount what is left: 🍎🍎🍎🍎\n\n5 take away 1 leaves 4!";
+                tryLine = "Show 4 fingers. Fold one down. How many are up?";
+                break;
+            case "Ordinal Numbers":
+                teacherLine = "Look at the children standing in a line.";
+                picture = "🚶  🚶  🚶\n\n1st       2nd       3rd\n\nThe first child is at the front.";
+                tryLine = "Put 3 toys in a line. Which toy is second?";
+                break;
+            case "Shapes":
+                teacherLine = "Look at things in your room.";
+                picture = "⚽ Circle   🪟 Rectangle   🧀 Triangle\n\nA ball is round like a circle!";
+                tryLine = "Can you find one circle and one rectangle near you?";
+                break;
+            case "Money":
+                teacherLine = "You have one ₹5 coin and one ₹2 coin.";
+                picture = "🪙 ₹5  +  🪙 ₹2  =  ₹7\n\nYou have 7 rupees altogether.";
+                tryLine = "If you have ₹5 and get ₹1 more, how much do you have?";
+                break;
+            case "Time":
+                teacherLine = "We eat breakfast in the morning.";
+                picture = "🌞 Morning     🌤️ Afternoon     🌙 Night\n\nThe clock helps us know when.";
+                tryLine = "Do you sleep in the morning or at night?";
+                break;
+            case "Measurement":
+                teacherLine = "Let us compare two things.";
+                picture = "📏 Pencil ─────     🖍️ Crayon ───\n\nThe pencil is longer.";
+                tryLine = "Find a longer and a shorter object near you.";
+                break;
+            case "Comparison of Numbers":
+                teacherLine = "Which plate has more apples?";
+                picture = "🍎🍎🍎       🍎🍎\n\n3 is more than 2.";
+                tryLine = "Show 4 fingers on one hand and 2 on the other. Which is more?";
+                break;
+            case "Ordering of Numbers":
+                teacherLine = "Let us put numbers in a little line.";
+                picture = "1  →  2  →  3  →  4\n\nWe start with the smallest number.";
+                tryLine = "What comes after 3?";
+                break;
+            case "Numbers Up to 50": case "Numbers Up to 100":
+                teacherLine = "Count these little groups with me.";
+                picture = "🔟  means ten ones.\n\n10, 11, 12, 13 ...";
+                tryLine = "What number comes after 19?";
+                break;
+            case "Numerals on Abacus":
+                teacherLine = "Let us count the beads.";
+                picture = "TENS:  ●     ONES:  ●●●\n\n1 ten and 3 ones make 13.";
+                tryLine = "If you see 1 ten and 2 ones, what number is it?";
+                break;
+            case "Data Handling":
+                teacherLine = "Let us count favourite fruits.";
+                picture = "🍎🍎🍎   and   🍌🍌\n\n3 apples and 2 bananas. Apples are more.";
+                tryLine = "Which group has fewer fruits?";
+                break;
+            default:
+                teacherLine = "Let's look at the question together.";
+                picture = q.question + "\n\n" + q.explanation;
+                tryLine = "Can you tell me the answer?";
+                break;
+        }
+
         Dialog dialog = new Dialog(this);
+        dialog.setCancelable(true);
         LinearLayout outer = new LinearLayout(this);
         outer.setOrientation(LinearLayout.VERTICAL);
         outer.setPadding(dp(18), dp(16), dp(18), dp(14));
@@ -1612,59 +1693,66 @@ public class MainActivity extends Activity {
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        TextView emoji = label("👩‍🏫", 30, ink, true);
-        header.addView(emoji, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        header.addView(label("👩‍🏫", 30, ink, true), new LinearLayout.LayoutParams(dp(48), dp(48)));
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
-        TextView heading = label("Let's learn together!", 21, ink, true);
-        TextView sub = label(q.topic.replace("Maths • ", "") + " • little lesson", 13, 0xFF77758C, false);
-        titles.addView(heading); titles.addView(sub);
+        titles.addView(label("Let's learn together!", 20, ink, true));
+        titles.addView(label(topic + " • tiny lesson", 13, 0xFF77758C, false));
         header.addView(titles, new LinearLayout.LayoutParams(0, -2, 1));
         outer.addView(header);
 
-        ScrollView scroll = new ScrollView(this);
-        LinearLayout body = new LinearLayout(this);
-        body.setOrientation(LinearLayout.VERTICAL);
-        body.setPadding(0, dp(12), 0, dp(8));
+        LinearLayout lessonCard = new LinearLayout(this);
+        lessonCard.setOrientation(LinearLayout.VERTICAL);
+        lessonCard.setPadding(dp(16), dp(16), dp(16), dp(16));
+        lessonCard.setBackground(round(0xFFFFF4E8, 20, 0x00000000, 0));
+        TextView teacher = label(teacherLine, 19, ink, true);
+        teacher.setLineSpacing(dp(3), 1.0f);
+        lessonCard.addView(teacher);
+        TextView example = label(picture, 20, 0xFF29283A, false);
+        example.setPadding(0, dp(12), 0, dp(12));
+        example.setLineSpacing(dp(5), 1.0f);
+        lessonCard.addView(example);
+        TextView tryText = label("🧩 YOUR TURN\n" + tryLine, 17, 0xFF246B50, true);
+        tryText.setPadding(0, dp(8), 0, 0);
+        lessonCard.addView(tryText);
+        LinearLayout.LayoutParams lessonParams = new LinearLayout.LayoutParams(-1, -2);
+        lessonParams.setMargins(0, dp(16), 0, dp(12));
+        outer.addView(lessonCard, lessonParams);
 
-        addLessonSection(body, "🌟  THE BIG IDEA", mathBigIdea(q.topic), 0xFFF1F0FF);
-        addLessonSection(body, "🍎  LOOK AT THIS EXAMPLE", story, 0xFFFFF4E8);
-        addLessonSection(body, "🧩  LET'S TRY TOGETHER", tryTogether, 0xFFEAF8F0);
-        addLessonSection(body, "💬  SAY IT IN YOUR OWN WORDS", "Can you explain it to Saryu? You can use your fingers, draw a picture, or move real objects.", 0xFFEAF4FF);
-        scroll.addView(body);
-        outer.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-
+        Button backToQuestion = bigButton("← BACK TO QUESTION", 0xFF5B62C8);
+        outer.addView(backToQuestion, new LinearLayout.LayoutParams(-1, dp(48)));
         LinearLayout actions = new LinearLayout(this);
-        actions.setGravity(Gravity.CENTER_VERTICAL);
         actions.setOrientation(LinearLayout.HORIZONTAL);
-        Button listen = bigButton("🔊 LISTEN", 0xFF5B62C8);
+        actions.setGravity(Gravity.CENTER_VERTICAL);
+        Button listen = bigButton("🔊 LISTEN", 0xFF7774C8);
         Button done = bigButton("GOT IT ✓", 0xFF24966B);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(48), 1);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(46), 1);
         lp.setMargins(0, dp(8), dp(6), 0); actions.addView(listen, lp);
-        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(0, dp(48), 1);
+        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(0, dp(46), 1);
         rp.setMargins(dp(6), dp(8), 0, 0); actions.addView(done, rp);
         outer.addView(actions);
 
+        backToQuestion.setOnClickListener(v -> { if (speech != null) speech.stop(); dialog.dismiss(); });
+        done.setOnClickListener(v -> { if (speech != null) speech.stop(); dialog.dismiss(); });
         listen.setOnClickListener(v -> {
-            if (speech != null) speech.speak(story + ". " + tryTogether, TextToSpeech.QUEUE_FLUSH, null, "math_lesson");
+            if (speech != null) speech.speak(teacherLine + ". " + picture.replace("\n", ". ") + ". " + tryLine,
+                    TextToSpeech.QUEUE_FLUSH, null, "math_lesson");
         });
-        done.setOnClickListener(v -> {
-            if (speech != null) speech.stop();
-            dialog.dismiss();
+        dialog.setOnKeyListener((d, keyCode, event) -> {
+            if (keyCode == android.view.KeyEvent.KEYCODE_BACK && event.getAction() == android.view.KeyEvent.ACTION_UP) {
+                if (speech != null) speech.stop();
+                dialog.dismiss();
+                return true;
+            }
+            return false;
         });
         dialog.setContentView(outer);
-        android.view.Window window = dialog.getWindow();
-        if (window != null) {
-            window.setBackgroundDrawableResource(android.R.color.transparent);
-            window.setLayout(Math.min(getResources().getDisplayMetrics().widthPixels - dp(28), dp(460)),
-                    Math.min(getResources().getDisplayMetrics().heightPixels - dp(90), dp(650)));
-        }
         dialog.setOnDismissListener(d -> { if (speech != null) speech.stop(); });
         dialog.show();
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
             dialog.getWindow().setLayout(Math.min(getResources().getDisplayMetrics().widthPixels - dp(28), dp(460)),
-                    Math.min(getResources().getDisplayMetrics().heightPixels - dp(90), dp(650)));
+                    -2);
         }
     }
 
@@ -1717,6 +1805,15 @@ public class MainActivity extends Activity {
 
         Question q = runQuestions.get(index);
         base();
+
+        Button backQuestion = bigButton(index > 0 ? "← PREVIOUS QUESTION" : "← BACK TO LEARNING", ink);
+        backQuestion.setTextSize(12);
+        content.addView(backQuestion, new LinearLayout.LayoutParams(-1, dp(38)));
+        backQuestion.setOnClickListener(v -> {
+            if (index > 0) { index--; showQuestion(); }
+            else { quizActive = false; showLearningHome(); }
+        });
+        addGap(content, 8);
 
         LinearLayout topCard = cardBox(0xFFEFEAFF);
         progressLabel = label("QUESTION " + (index + 1) + " OF " + runQuestions.size(), 13, purple, true);
@@ -1814,14 +1911,18 @@ public class MainActivity extends Activity {
         Question q = runQuestions.get(index);
         boolean correct = selected == q.answer;
 
+        if (!firstAttemptResults.containsKey(index)) {
+            firstAttemptResults.put(index, correct);
+            if (correct) score++;
+            else if (!wrongQuestions.contains(q)) wrongQuestions.add(q);
+        }
+
         if (correct) {
-            score++;
             optionCards[selected].setBackground(round(0xFFE3F8EB, 18, green, 3));
             optionCards[selected].setTextColor(green);
             feedback.setText("🎉 HURRAY! THAT IS CORRECT!\n\n" + q.explanation);
             feedback.setTextColor(green);
         } else {
-            wrongQuestions.add(q);
             optionCards[selected].setBackground(round(0xFFFFE9E9, 18, red, 3));
             optionCards[selected].setTextColor(red);
             optionCards[q.answer].setBackground(round(0xFFE3F8EB, 18, green, 3));
