@@ -1,6 +1,7 @@
 package com.gkchampion.class1;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Canvas;
@@ -58,6 +59,10 @@ public class MainActivity extends Activity {
 
     private int index = 0, score = 0, selected = -1;
     private boolean answered = false, reviewMode = false;
+    private boolean quizActive = false;
+    private android.window.OnBackInvokedCallback systemBackCallback;
+    private boolean systemBackRegistered = false;
+    private boolean backDialogShowing = false;
 
     private LinearLayout root, content, optionsBox;
     private TextView feedback, progressLabel;
@@ -90,7 +95,64 @@ public class MainActivity extends Activity {
         showHome();
     }
 
-    @Override public void onDestroy() {
+    @Override
+    protected void onPostResume() {
+        super.onPostResume();
+        registerSystemBackHandler();
+    }
+
+    private void registerSystemBackHandler() {
+        if (android.os.Build.VERSION.SDK_INT >= 33 && !systemBackRegistered) {
+            systemBackCallback = this::handleAppBack;
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, systemBackCallback);
+            systemBackRegistered = true;
+        }
+    }
+
+    private void unregisterSystemBackHandler() {
+        if (android.os.Build.VERSION.SDK_INT >= 33 && systemBackRegistered && systemBackCallback != null) {
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(systemBackCallback);
+            systemBackRegistered = false;
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        unregisterSystemBackHandler();
+        super.onPause();
+    }
+
+    private void handleAppBack() {
+        if (isFinishing() || backDialogShowing) return;
+        if (quizActive) {
+            backDialogShowing = true;
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle("Take a break?")
+                    .setMessage("Do you want to leave this quiz? Your place in this round will not be saved.")
+                    .setNegativeButton("KEEP PLAYING", (d, w) -> {})
+                    .setPositiveButton("BACK TO LEARNING", (d, w) -> { quizActive = false; showLearningHome(); })
+                    .setOnDismissListener(d -> backDialogShowing = false).show();
+            return;
+        }
+        if (!selectedProfile.isEmpty()) { selectedProfile = ""; showHome(); return; }
+        backDialogShowing = true;
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Take a little break?")
+                .setMessage("Would you like to close Learning World?")
+                .setNegativeButton("STAY", (d, w) -> {})
+                .setPositiveButton("EXIT APP", (d, w) -> finish())
+                .setOnDismissListener(d -> backDialogShowing = false).show();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (android.os.Build.VERSION.SDK_INT < 33) handleAppBack();
+    }
+
+    @Override
+    protected void onDestroy() {
+        unregisterSystemBackHandler();
         if (speech != null) { speech.stop(); speech.shutdown(); }
         super.onDestroy();
     }
@@ -1029,7 +1091,9 @@ public class MainActivity extends Activity {
 
     private void mathQ(String topic,String question,String a,String b,String c,String d,int answer,String teach) {
         String[] choices = new String[]{a,b,c,d};
-        String childExplanation = kidFriendlyMathExplanation(topic, question, choices[answer], teach);
+        String childExplanation = kidFriendlyMathExplanation(topic, question, choices[answer], teach)
+                + "\n\nLet's do it together: (1) Look carefully. (2) Use fingers, toys or a small drawing. "
+                + "(3) Count slowly. (4) Say how you found the answer. You can try again if you make a mistake!";
         twinkleMathQuestions.add(new Question("Maths • "+topic,question,choices,answer,childExplanation));
     }
 
@@ -1522,6 +1586,7 @@ public class MainActivity extends Activity {
     }
 
     private void startRun(List<Question> list, boolean review) {
+        quizActive = true;
         runQuestions = list;
         index = 0;
         score = 0;
@@ -1530,6 +1595,113 @@ public class MainActivity extends Activity {
         reviewMode = review;
         wrongQuestions.clear();
         showQuestion();
+    }
+
+
+    private void showBeautifulMathLesson(Question q) {
+        String[] chunks = q.explanation.split("\\n\\n");
+        String story = chunks.length > 0 ? chunks[0].trim() : q.explanation.trim();
+        String tryTogether = chunks.length > 1 ? chunks[1].trim()
+                : "Use your fingers, little toys or a drawing. Count slowly and tell me how you found the answer.";
+        Dialog dialog = new Dialog(this);
+        LinearLayout outer = new LinearLayout(this);
+        outer.setOrientation(LinearLayout.VERTICAL);
+        outer.setPadding(dp(18), dp(16), dp(18), dp(14));
+        outer.setBackground(round(Color.WHITE, 26, 0xFFE8E8F0));
+
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        TextView emoji = label("👩‍🏫", 30, ink, true);
+        header.addView(emoji, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        LinearLayout titles = new LinearLayout(this);
+        titles.setOrientation(LinearLayout.VERTICAL);
+        TextView heading = label("Let's learn together!", 21, ink, true);
+        TextView sub = label(q.topic.replace("Maths • ", "") + " • little lesson", 13, 0xFF77758C, false);
+        titles.addView(heading); titles.addView(sub);
+        header.addView(titles, new LinearLayout.LayoutParams(0, -2, 1));
+        outer.addView(header);
+
+        ScrollView scroll = new ScrollView(this);
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(0, dp(12), 0, dp(8));
+
+        addLessonSection(body, "🌟  THE BIG IDEA", mathBigIdea(q.topic), 0xFFF1F0FF);
+        addLessonSection(body, "🍎  LOOK AT THIS EXAMPLE", story, 0xFFFFF4E8);
+        addLessonSection(body, "🧩  LET'S TRY TOGETHER", tryTogether, 0xFFEAF8F0);
+        addLessonSection(body, "💬  SAY IT IN YOUR OWN WORDS", "Can you explain it to Saryu? You can use your fingers, draw a picture, or move real objects.", 0xFFEAF4FF);
+        scroll.addView(body);
+        outer.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+
+        LinearLayout actions = new LinearLayout(this);
+        actions.setGravity(Gravity.CENTER_VERTICAL);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        Button listen = bigButton("🔊 LISTEN", 0xFF5B62C8);
+        Button done = bigButton("GOT IT ✓", 0xFF24966B);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(48), 1);
+        lp.setMargins(0, dp(8), dp(6), 0); actions.addView(listen, lp);
+        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(0, dp(48), 1);
+        rp.setMargins(dp(6), dp(8), 0, 0); actions.addView(done, rp);
+        outer.addView(actions);
+
+        listen.setOnClickListener(v -> {
+            if (speech != null) speech.speak(story + ". " + tryTogether, TextToSpeech.QUEUE_FLUSH, null, "math_lesson");
+        });
+        done.setOnClickListener(v -> {
+            if (speech != null) speech.stop();
+            dialog.dismiss();
+        });
+        dialog.setContentView(outer);
+        android.view.Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawableResource(android.R.color.transparent);
+            window.setLayout(Math.min(getResources().getDisplayMetrics().widthPixels - dp(28), dp(460)),
+                    Math.min(getResources().getDisplayMetrics().heightPixels - dp(90), dp(650)));
+        }
+        dialog.setOnDismissListener(d -> { if (speech != null) speech.stop(); });
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            dialog.getWindow().setLayout(Math.min(getResources().getDisplayMetrics().widthPixels - dp(28), dp(460)),
+                    Math.min(getResources().getDisplayMetrics().heightPixels - dp(90), dp(650)));
+        }
+    }
+
+    private String mathBigIdea(String topic) {
+        String t = topic.replace("Maths • ", "");
+        switch (t) {
+            case "Addition": case "Addition of Three Numbers": return "Addition means JOINING groups. Put groups together and count how many there are altogether. The plus sign (+) means add.";
+            case "Subtraction": return "Subtraction means TAKING AWAY. When things are given away or removed, count what is LEFT. The minus sign (−) means take away.";
+            case "Multiplication": return "Multiplication means counting EQUAL GROUPS. It is a quick way to add the same number again and again. The times sign is (×).";
+            case "Ordinal Numbers": return "Ordinal numbers tell POSITION in a line: first, second, third. They tell WHERE someone is, not how many people there are.";
+            case "Numbers Up to 50": case "Numbers Up to 100": return "Numbers tell HOW MANY. In a two-digit number, the first digit tells tens and the second digit tells ones.";
+            case "Numerals on Abacus": return "An abacus shows numbers with beads. The tens column has groups of ten; the ones column has single beads.";
+            case "Comparison of Numbers": return "We compare numbers to find which is BIGGER, SMALLER or THE SAME. Count two piles to compare them.";
+            case "Ordering of Numbers": return "Ordering means putting numbers in a line, from smallest to biggest or biggest to smallest.";
+            case "Shapes": return "Shapes are all around us. We identify them by their sides, corners and curved edges.";
+            case "Data Handling": return "Data is information we collect. Picture charts and tally marks help us count and compare things.";
+            case "Money": return "Money helps us buy things. Coins and notes have values. Add rupees to find the total cost.";
+            case "Time": return "A clock tells us the time. The short hand shows the hour and the long hand shows the minutes.";
+            case "Measurement": return "Measurement helps us compare length, height, weight and capacity using tools such as rulers and weighing scales.";
+            default: return "Let's understand the idea with a real-life example. Look carefully, use objects you can touch, and count one step at a time.";
+        }
+    }
+
+    private void addLessonSection(LinearLayout parent, String title, String bodyText, int background) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(14), dp(12), dp(14), dp(12));
+        card.setBackground(round(background, 18, 0x00000000));
+        TextView h = label(title, 14, 0xFF45436B, true);
+        h.setPadding(0, 0, 0, dp(7));
+        TextView body = label(bodyText, 16, 0xFF29283A, false);
+        body.setLineSpacing(dp(4), 1.05f);
+        body.setGravity(Gravity.START);
+        card.addView(h); card.addView(body);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.setMargins(0, 0, 0, dp(10));
+        parent.addView(card, params);
     }
 
     private void showQuestion() {
@@ -1571,11 +1743,7 @@ public class MainActivity extends Activity {
             Button understand = bigButton("💡 UNDERSTAND", sky);
             understand.setTextSize(13);
             content.addView(understand, new LinearLayout.LayoutParams(-1, dp(42)));
-            understand.setOnClickListener(v -> new android.app.AlertDialog.Builder(this)
-                    .setTitle("👩‍🏫 Let's learn together!")
-                    .setMessage(q.explanation + "\n\nTry saying the steps aloud, then choose your answer.")
-                    .setPositiveButton("I UNDERSTAND!", (dialog, which) -> {})
-                    .show());
+            understand.setOnClickListener(v -> showBeautifulMathLesson(q));
             addGap(content, 10);
         } else addGap(content, 6);
 
@@ -1670,6 +1838,7 @@ public class MainActivity extends Activity {
     }
 
     private void showResult() {
+        quizActive = false;
         progressStore.edit().putInt(selectedProfile+"_stars",progressStore.getInt(selectedProfile+"_stars",0)+Math.max(1,score)).apply();
         recordPractice();
         base();

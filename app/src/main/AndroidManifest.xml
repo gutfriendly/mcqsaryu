@@ -3,6 +3,7 @@
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:label="Learning World - Kids"
         android:allowBackup="true"
+        android:enableOnBackInvokedCallback="true"
         android:supportsRtl="true">
         <activity
             android:name=".MainActivity"

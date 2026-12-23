@@ -75,3 +75,16 @@ The Understand button now gives a concrete, spoken-teacher-style explanation for
 - Added a visible Back to Learning Home control with confirmation during a quiz.
 - Android system Back during a quiz returns to the selected learner's home instead of closing the app.
 - Android Back outside a quiz returns to the profile chooser while a learner is selected.
+
+## v10 – System Back + redesigned Understand lesson
+- Android 13+ uses the platform OnBackInvokedDispatcher callback (the legacy Activity.onBackPressed override is not relied on).
+- Android 12 and below use Activity.onBackPressed fallback.
+- Back during a quiz asks whether to keep playing or return to the selected learner's home.
+- Back from a learner home returns to the profile chooser; Back at the chooser asks before exiting.
+- Maths Understand is now a custom, scrollable, colour-coded lesson popup with separate sections for the idea, example, guided practice, and child explanation prompt. Listen and Got It buttons are separated at the bottom.
+
+## v11 – Back handling hardening and lesson structure
+- Register system Back callback after Activity resumes; unregister on pause and re-register on resume.
+- Prevent duplicate leave/exit dialogs.
+- Android 12 and below use Activity.onBackPressed; Android 13+ use OnBackInvokedDispatcher.
+- Understand popup has topic-specific Big Idea, worked example, guided practice and child explanation prompt.
