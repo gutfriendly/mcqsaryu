@@ -66,6 +66,8 @@ public class MainActivity extends Activity {
     private android.window.OnBackInvokedCallback systemBackCallback;
     private boolean systemBackRegistered = false;
     private boolean backDialogShowing = false;
+    private boolean puzzleBoardActive = false;
+    private boolean puzzleHubActive = false;
 
     private LinearLayout root, content, optionsBox;
     private TextView feedback, progressLabel;
@@ -129,6 +131,16 @@ public class MainActivity extends Activity {
     private void handleAppBack() {
         if (isFinishing() || backDialogShowing) return;
         // During a quiz, Back means go to the previous question/page, not exit the app.
+        if (puzzleBoardActive) {
+            puzzleBoardActive = false;
+            showPuzzleHub();
+            return;
+        }
+        if (puzzleHubActive) {
+            puzzleHubActive = false;
+            showLearningHome();
+            return;
+        }
         if (quizActive) {
             if (index > 0) {
                 index--;
@@ -877,6 +889,14 @@ public class MainActivity extends Activity {
         addCard("🗺️  Choose an island", "Complete little challenges to unlock new learning adventures.", 0xFFEFF5FF);
         moduleButton("🔤  ENGLISH ISLAND", "Phonics • Reading • Spelling", 0xFFEAF4FF, "English");
         moduleButton("🔢  MATHS KINGDOM", "Counting • Add • Subtract • Tables", 0xFFFFF2DE, "Maths");
+        if (!h) {
+            LinearLayout puzzles = cardBox(0xFFEAF8EF);
+            puzzles.addView(label("🧩  BRAIN GAMES & SHAPE LAB", 19, ink, true));
+            addGap(puzzles, 5);
+            puzzles.addView(label("Finger-control mazes • Drag-and-drop 2D & 3D shapes", 14, muted, false));
+            content.addView(puzzles, match()); addGap(content, 10);
+            puzzles.setOnClickListener(v -> showPuzzleHub());
+        }
         moduleButton("🌺  HINDI GARDEN", "वर्णमाला • मात्राएँ • शब्द • वाक्य", 0xFFFFEFF5, "Hindi");
         moduleButton("✏️  WRITING STUDIO", "Trace • Draw • Write", 0xFFEFFFF4, "Writing");
         moduleButton("🧭  GK EXPLORER", "Animals • India • Body • Festivals", 0xFFF0EDFF, "GK");
@@ -895,6 +915,136 @@ public class MainActivity extends Activity {
         content.addView(back, match()); back.setOnClickListener(v -> showHome());
     }
 
+
+    private void showPuzzleHub() {
+        puzzleBoardActive = false;
+        puzzleHubActive = true;
+        base();
+        addHero("🧩 Twinkle's Brain Games", "Little challenges for clever thinking!");
+        addCard("🧭 Maze Explorer", "Use your finger to guide the little star through the maze. Find the finish!", 0xFFEAF4FF);
+        Button maze = bigButton("▶ PLAY THE MAZE", purple);
+        content.addView(maze, match()); maze.setOnClickListener(v -> showPuzzleBoard(true));
+        addGap(content, 12);
+        addCard("🔷 Shape Sorting Lab", "Drag each shape with your finger and drop it on the matching name.", 0xFFFFF2DE);
+        Button shapes = bigButton("▶ PLAY SHAPE SORTING", green);
+        content.addView(shapes, match()); shapes.setOnClickListener(v -> showPuzzleBoard(false));
+        addGap(content, 12);
+        addText("Learn by moving, trying and discovering. No timer and no pressure!", 14, muted, false, Gravity.CENTER);
+        Button back = bigButton("← BACK TO TWINKLE", ink);
+        content.addView(back, match()); back.setOnClickListener(v -> showLearningHome());
+    }
+
+    private void showPuzzleBoard(boolean mazeMode) {
+        puzzleHubActive = false;
+        puzzleBoardActive = true;
+        base();
+        addHero(mazeMode ? "🧭 Maze Explorer" : "🔷 Shape Sorting Lab",
+                mazeMode ? "Drag the star along the path to reach HOME." : "Move each shape to its matching name.");
+        PuzzleBoardView board = new PuzzleBoardView(mazeMode);
+        content.addView(board, new LinearLayout.LayoutParams(-1, dp(430)));
+        addGap(content, 8);
+        Button reset = bigButton("↻ START AGAIN", purple);
+        content.addView(reset, match()); reset.setOnClickListener(v -> showPuzzleBoard(mazeMode));
+        Button back = bigButton("← PUZZLE GAMES", ink);
+        content.addView(back, match()); back.setOnClickListener(v -> { puzzleBoardActive=false; showPuzzleHub(); });
+    }
+
+    private class PuzzleBoardView extends View {
+        private final Paint p = new Paint(3);
+        private final boolean mazeMode;
+        private final int[] colors = {0xFFEF6C8F,0xFF5B9FE8,0xFFFFB547,0xFF39A982,0xFF9A78D5,0xFF49B8C4};
+        private final String[] names = {"CIRCLE","SQUARE","TRIANGLE","SPHERE","CUBE","CONE"};
+        private final float[] sx = new float[6], sy = new float[6], tx = new float[6], ty = new float[6];
+        private final boolean[] placed = new boolean[6];
+        private final int[] targetSlot = {3,0,5,2,4,1};
+        private int selectedShape = -1, mazeX = 0, mazeY = 0, mazeMoves = 0;
+        private boolean mazeWon = false;
+        private float dragX, dragY;
+        private final int[][] open = {
+            {1,0,0,0,0,0,0},
+            {1,0,1,1,1,1,0},
+            {1,1,1,1,0,1,0},
+            {0,0,0,1,0,1,0},
+            {0,0,0,1,0,1,0},
+            {0,0,0,1,1,1,1},
+            {0,0,0,0,0,0,1}
+        };
+        PuzzleBoardView(boolean maze) { super(MainActivity.this); mazeMode=maze; setLayerType(View.LAYER_TYPE_SOFTWARE,null); }
+        @Override protected void onDraw(Canvas c) {
+            super.onDraw(c); c.drawColor(0xFFF8F7FF);
+            if (mazeMode) drawMaze(c); else drawShapes(c);
+        }
+        private void text(Canvas c,String t,float x,float y,int size,int color,boolean bold) {
+            p.setColor(color); p.setTextSize(dp(size)); p.setTypeface(bold?Typeface.DEFAULT_BOLD:Typeface.DEFAULT); p.setStyle(Paint.Style.FILL); c.drawText(t,x,y,p);
+        }
+        private void drawMaze(Canvas c) {
+            float cell=Math.min((getWidth()-dp(36))/7f,(getHeight()-dp(95))/7f), left=(getWidth()-cell*7)/2f, top=dp(42);
+            text(c,"START ⭐",left,dp(25),13,ink,true);
+            for(int y=0;y<7;y++) for(int x=0;x<7;x++) {
+                float l=left+x*cell,t=top+y*cell;
+                p.setStyle(Paint.Style.FILL); p.setColor(open[y][x]==1?0xFFD9E5F4:0xFF59627F); c.drawRoundRect(l+2,t+2,l+cell-2,t+cell-2,dp(5),dp(5),p);
+                if(x==6&&y==6) { p.setColor(0xFFB8E8C9); c.drawRoundRect(l+2,t+2,l+cell-2,t+cell-2,dp(5),dp(5),p); text(c,"🏠",l+cell*.25f,t+cell*.68f,20,green,true); }
+            }
+            float px=left+mazeX*cell+cell/2, py=top+mazeY*cell+cell/2;
+            p.setColor(0xFFFFC83D); c.drawCircle(px,py,cell*.32f,p); text(c,"★",px-cell*.18f,py+cell*.16f,18,ink,true);
+            text(c,mazeWon?"YOU DID IT! 🎉":"Moves: "+mazeMoves+"   Follow the open path",dp(18),getHeight()-dp(18),14,mazeWon?green:ink,true);
+        }
+        private void drawShape(Canvas c,int i,float x,float y,float r,boolean ghost) {
+            p.setColor(colors[i]); p.setStyle(Paint.Style.FILL); p.setStrokeWidth(dp(2));
+            if(i==0) c.drawCircle(x,y,r,p);
+            else if(i==3) { c.drawCircle(x,y,r,p); p.setColor(0x66FFFFFF); c.drawCircle(x-r*.32f,y-r*.32f,r*.22f,p); }
+            else if(i==1) c.drawRect(x-r,y-r,x+r,y+r,p);
+            else if(i==4) { c.drawRect(x-r,y-r,x+r,y+r,p); p.setStyle(Paint.Style.STROKE);p.setColor(0xFF35415F);c.drawLine(x-r,y-r,x-r*.45f,y-r*1.35f,p);c.drawLine(x+r,y-r,x+r*1.55f,y-r*1.35f,p);c.drawLine(x-r*.45f,y-r*1.35f,x+r*1.55f,y-r*1.35f,p);c.drawLine(x+r*1.55f,y-r*1.35f,x+r,y-r,p); }
+            else if(i==2) { Path path=new Path(); path.moveTo(x,y-r); path.lineTo(x+r,y+r); path.lineTo(x-r,y+r); path.close(); c.drawPath(path,p); }
+            else { Path path=new Path(); path.moveTo(x,y-r);path.lineTo(x+r,y+r*.7f);path.lineTo(x-r,y+r*.7f);path.close();c.drawPath(path,p);p.setStyle(Paint.Style.STROKE);p.setColor(0xFF35415F);c.drawOval(x-r,y+r*.48f,x+r,y+r*.9f,p); }
+        }
+        private void drawShapes(Canvas c) {
+            text(c,"DRAG A SHAPE TO ITS NAME",dp(18),dp(25),14,ink,true);
+            float w=getWidth(), gap=w/3f;
+            for(int i=0;i<6;i++) {
+                int row=i/3,col=i%3; sx[i]=gap*(col+.5f); sy[i]=dp(100+row*95);
+                int slot=targetSlot[i], tr=slot/3, tc=slot%3;
+                tx[i]=gap*(tc+.5f); ty[i]=dp(305+tr*48);
+                p.setColor(0xFFFFFFFF);p.setStyle(Paint.Style.FILL);c.drawRoundRect(tx[i]-gap*.43f,ty[i]-dp(27),tx[i]+gap*.43f,ty[i]+dp(12),dp(10),dp(10),p);
+                p.setColor(0xFFD8D9E8);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1));c.drawRoundRect(tx[i]-gap*.43f,ty[i]-dp(27),tx[i]+gap*.43f,ty[i]+dp(12),dp(10),dp(10),p);
+                text(c,names[i],tx[i]-dp(30),ty[i],11,ink,true);
+                if(!placed[i]&&selectedShape!=i) drawShape(c,i,sx[i],sy[i],dp(23),false);
+            }
+            if(selectedShape>=0) drawShape(c,selectedShape,dragX,dragY,dp(25),false);
+            int count=0;for(boolean b:placed)if(b)count++;
+            text(c,count==6?"AMAZING! ALL SHAPES MATCHED! 🎉":("Matched: "+count+" / 6"),dp(18),getHeight()-dp(16),14,green,true);
+        }
+        @Override public boolean onTouchEvent(android.view.MotionEvent e) {
+            float x=e.getX(),y=e.getY();
+            if(mazeMode) {
+                if(e.getAction()==android.view.MotionEvent.ACTION_DOWN||e.getAction()==android.view.MotionEvent.ACTION_MOVE) {
+                    float cell=Math.min((getWidth()-dp(36))/7f,(getHeight()-dp(95))/7f),left=(getWidth()-cell*7)/2f,top=dp(42);
+                    int nx=(int)((x-left)/cell),ny=(int)((y-top)/cell);
+                    if(nx>=0&&nx<7&&ny>=0&&ny<7&&!mazeWon) {
+                        int guard=0;
+                        while((mazeX!=nx||mazeY!=ny)&&guard++<14) {
+                            int stepX=mazeX,stepY=mazeY;
+                            if(mazeX!=nx) stepX+=nx>mazeX?1:-1; else if(mazeY!=ny) stepY+=ny>mazeY?1:-1;
+                            if(open[stepY][stepX]!=1) break;
+                            mazeX=stepX;mazeY=stepY;mazeMoves++;
+                            if(mazeX==6&&mazeY==6){mazeWon=true;break;}
+                        }
+                        invalidate();
+                    }
+                    return true;
+                }
+                return true;
+            }
+            if(e.getAction()==android.view.MotionEvent.ACTION_DOWN) {
+                for(int i=0;i<6;i++) if(!placed[i]&&Math.hypot(x-sx[i],y-sy[i])<dp(42)){selectedShape=i;dragX=x;dragY=y;invalidate();return true;}
+            } else if(e.getAction()==android.view.MotionEvent.ACTION_MOVE&&selectedShape>=0){dragX=x;dragY=y;invalidate();return true;}
+            else if(e.getAction()==android.view.MotionEvent.ACTION_UP&&selectedShape>=0){
+                int i=selectedShape; if(Math.hypot(x-tx[i],y-ty[i])<dp(58)){placed[i]=true;}
+                selectedShape=-1;invalidate();return true;
+            }
+            return true;
+        }
+    }
 
     private void showParentProgress(){
         base(); addHero("Parent progress 📊", "Learning progress stays separate for each child.");

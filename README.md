@@ -88,3 +88,9 @@ The Understand button now gives a concrete, spoken-teacher-style explanation for
 - Prevent duplicate leave/exit dialogs.
 - Android 12 and below use Activity.onBackPressed; Android 13+ use OnBackInvokedDispatcher.
 - Understand popup has topic-specific Big Idea, worked example, guided practice and child explanation prompt.
+
+## Twinkle Brain Games (v15)
+- Added a Twinkle-only Brain Games & Shape Lab entry on the profile learning home.
+- Maze Explorer: child drags a star through a simple grid maze using touch; walls block movement, and reaching the house completes the maze. Includes restart and in-app/hardware Back navigation.
+- Shape Sorting Lab: six draggable 2D/3D shapes (circle, square, triangle, sphere, cube, cone) must be dropped onto shuffled matching name targets. Includes restart and progress feedback.
+- Harishri's UKG profile and existing quiz content are not changed by these additions.
