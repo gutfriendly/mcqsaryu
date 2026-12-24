@@ -1,6 +1,7 @@
 package com.gkchampion.class1;
 
 import android.app.Activity;
+import android.animation.ValueAnimator;
 import android.app.Dialog;
 import android.os.Bundle;
 import android.graphics.Color;
@@ -893,7 +894,7 @@ public class MainActivity extends Activity {
             LinearLayout puzzles = cardBox(0xFFEAF8EF);
             puzzles.addView(label("🧩  BRAIN GAMES & SHAPE LAB", 19, ink, true));
             addGap(puzzles, 5);
-            puzzles.addView(label("Finger-control mazes • Drag-and-drop 2D & 3D shapes", 14, muted, false));
+            puzzles.addView(label("Finger-control maze • Broken-picture shape building • Drag & drop", 14, muted, false));
             content.addView(puzzles, match()); addGap(content, 10);
             puzzles.setOnClickListener(v -> showPuzzleHub());
         }
@@ -925,8 +926,8 @@ public class MainActivity extends Activity {
         Button maze = bigButton("▶ PLAY THE MAZE", purple);
         content.addView(maze, match()); maze.setOnClickListener(v -> showPuzzleBoard(true));
         addGap(content, 12);
-        addCard("🔷 Shape Sorting Lab", "Drag each shape with your finger and drop it on the matching name.", 0xFFFFF2DE);
-        Button shapes = bigButton("▶ PLAY SHAPE SORTING", green);
+        addCard("🧩 Shape Builder", "Broken picture ke colourful pieces ko finger se drag karke jodo.", 0xFFFFF2DE);
+        Button shapes = bigButton("▶ PLAY SHAPE PUZZLE", green);
         content.addView(shapes, match()); shapes.setOnClickListener(v -> showPuzzleBoard(false));
         addGap(content, 12);
         addText("Learn by moving, trying and discovering. No timer and no pressure!", 14, muted, false, Gravity.CENTER);
@@ -938,8 +939,8 @@ public class MainActivity extends Activity {
         puzzleHubActive = false;
         puzzleBoardActive = true;
         base();
-        addHero(mazeMode ? "🧭 Maze Explorer" : "🔷 Shape Sorting Lab",
-                mazeMode ? "Drag the star along the path to reach HOME." : "Move each shape to its matching name.");
+        addHero(mazeMode ? "🧭 Maze Explorer" : "🧩 Shape Builder",
+                mazeMode ? "Finger se raasta follow karo aur ghar tak pahucho!" : "Pieces ko drag karke broken shape jodo!");
         PuzzleBoardView board = new PuzzleBoardView(mazeMode);
         content.addView(board, new LinearLayout.LayoutParams(-1, dp(430)));
         addGap(content, 8);
@@ -952,6 +953,8 @@ public class MainActivity extends Activity {
     private class PuzzleBoardView extends View {
         private final Paint p = new Paint(3);
         private final boolean mazeMode;
+        private int level = 1;
+        private float pulse = 1f;
         private final int[] colors = {0xFFEF6C8F,0xFF5B9FE8,0xFFFFB547,0xFF39A982,0xFF9A78D5,0xFF49B8C4};
         private final String[] names = {"CIRCLE","SQUARE","TRIANGLE","SPHERE","CUBE","CONE"};
         private final float[] sx = new float[6], sy = new float[6], tx = new float[6], ty = new float[6];
@@ -959,6 +962,8 @@ public class MainActivity extends Activity {
         private final int[] targetSlot = {3,0,5,2,4,1};
         private int selectedShape = -1, mazeX = 0, mazeY = 0, mazeMoves = 0;
         private boolean mazeWon = false;
+        private int shapePiecesDone = 0;
+        private float celebrationScale = 1f;
         private float dragX, dragY;
         private final int[][] open = {
             {1,0,0,0,0,0,0},
@@ -999,20 +1004,43 @@ public class MainActivity extends Activity {
             else { Path path=new Path(); path.moveTo(x,y-r);path.lineTo(x+r,y+r*.7f);path.lineTo(x-r,y+r*.7f);path.close();c.drawPath(path,p);p.setStyle(Paint.Style.STROKE);p.setColor(0xFF35415F);c.drawOval(x-r,y+r*.48f,x+r,y+r*.9f,p); }
         }
         private void drawShapes(Canvas c) {
-            text(c,"DRAG A SHAPE TO ITS NAME",dp(18),dp(25),14,ink,true);
-            float w=getWidth(), gap=w/3f;
-            for(int i=0;i<6;i++) {
-                int row=i/3,col=i%3; sx[i]=gap*(col+.5f); sy[i]=dp(100+row*95);
-                int slot=targetSlot[i], tr=slot/3, tc=slot%3;
-                tx[i]=gap*(tc+.5f); ty[i]=dp(305+tr*48);
-                p.setColor(0xFFFFFFFF);p.setStyle(Paint.Style.FILL);c.drawRoundRect(tx[i]-gap*.43f,ty[i]-dp(27),tx[i]+gap*.43f,ty[i]+dp(12),dp(10),dp(10),p);
-                p.setColor(0xFFD8D9E8);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1));c.drawRoundRect(tx[i]-gap*.43f,ty[i]-dp(27),tx[i]+gap*.43f,ty[i]+dp(12),dp(10),dp(10),p);
-                text(c,names[i],tx[i]-dp(30),ty[i],11,ink,true);
-                if(!placed[i]&&selectedShape!=i) drawShape(c,i,sx[i],sy[i],dp(23),false);
+            // A friendly tangram-style house assembled from six separate pieces.
+            text(c,"LEVEL 1  •  BUILD THE LITTLE HOUSE",dp(16),dp(25),13,ink,true);
+            float cx=getWidth()/2f, top=dp(95), unit=Math.min(getWidth()/5.4f,dp(68));
+            float roofY=top+unit*.9f, bodyY=top+unit*2.55f;
+            // Soft target silhouette and dotted piece outlines.
+            p.setStyle(Paint.Style.FILL); p.setColor(0xFFE8EAF7);
+            Path silhouette=new Path(); silhouette.moveTo(cx,top); silhouette.lineTo(cx+unit*2,roofY); silhouette.lineTo(cx+unit*1.65f,roofY); silhouette.lineTo(cx+unit*1.65f,bodyY+unit); silhouette.lineTo(cx-unit*1.65f,bodyY+unit); silhouette.lineTo(cx-unit*1.65f,roofY); silhouette.lineTo(cx-unit*2,roofY); silhouette.close(); c.drawPath(silhouette,p);
+            p.setColor(0xFFB9BED8); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dp(2)); c.drawRoundRect(cx-unit*1.65f,roofY,cx+unit*1.65f,bodyY+unit,dp(8),dp(8),p);
+            text(c,"DRAG EACH PIECE INTO THE SHADOW",dp(18),bodyY+unit+dp(28),11,muted,true);
+            // Six parts: roof halves, two wall halves, door, and window.
+            float[][] targets={{cx-unit*.72f,top+unit*.55f},{cx+unit*.72f,top+unit*.55f},{cx-unit*.78f,bodyY},{cx+unit*.78f,bodyY},{cx,bodyY+unit*.45f},{cx-unit*.85f,bodyY+unit*.35f}};
+            float[][] starts={{unit*.8f,getHeight()-dp(145)},{unit*2.2f,getHeight()-dp(145)},{unit*3.8f,getHeight()-dp(145)},{unit*1.5f,getHeight()-dp(65)},{unit*3.0f,getHeight()-dp(65)},{unit*4.5f,getHeight()-dp(65)}};
+            for(int i=0;i<6;i++){
+                sx[i]=starts[i][0]; sy[i]=starts[i][1]; tx[i]=targets[i][0]; ty[i]=targets[i][1];
+                if(!placed[i]){
+                    p.setColor(0x55705AE6);p.setStyle(Paint.Style.FILL);c.drawCircle(tx[i],ty[i],unit*.38f,p);
+                    if(selectedShape!=i) drawHousePiece(c,i,sx[i],sy[i],unit*.38f);
+                } else drawHousePiece(c,i,tx[i],ty[i],unit*.38f);
             }
-            if(selectedShape>=0) drawShape(c,selectedShape,dragX,dragY,dp(25),false);
+            if(selectedShape>=0) drawHousePiece(c,selectedShape,dragX,dragY,unit*.4f);
             int count=0;for(boolean b:placed)if(b)count++;
-            text(c,count==6?"AMAZING! ALL SHAPES MATCHED! 🎉":("Matched: "+count+" / 6"),dp(18),getHeight()-dp(16),14,green,true);
+            if(count==6){
+                p.setColor(0xFFFFD45C); p.setStyle(Paint.Style.FILL);
+                c.drawCircle(cx,top+unit*2.0f,dp(12)*celebrationScale,p);
+            }
+            text(c,count==6?"BEAUTIFUL! YOU BUILT A HOUSE! ⭐":"Pieces joined: "+count+" / 6",dp(18),getHeight()-dp(12),14,count==6?green:ink,true);
+        }
+        private void drawHousePiece(Canvas c,int i,float x,float y,float r){
+            p.setStyle(Paint.Style.FILL); p.setColor(colors[i]); p.setStrokeWidth(dp(2));
+            Path a=new Path();
+            if(i==0){a.moveTo(x-r,y+r);a.lineTo(x-r,y-r);a.lineTo(x+r,y+r);a.close();}
+            else if(i==1){a.moveTo(x-r,y+r);a.lineTo(x+r,y-r);a.lineTo(x+r,y+r);a.close();}
+            else if(i==2){a.moveTo(x-r,y-r);a.lineTo(x+r,y-r);a.lineTo(x+r,y+r);a.close();}
+            else if(i==3){a.moveTo(x-r,y-r);a.lineTo(x+r,y-r);a.lineTo(x-r,y+r);a.close();}
+            else if(i==4){c.drawRoundRect(x-r*.42f,y-r,x+r*.42f,y+r,dp(5),dp(5),p);return;}
+            else {c.drawRoundRect(x-r,y-r*.65f,x+r,y+r*.65f,dp(4),dp(4),p);p.setColor(0xFFFFFFFF);p.setStyle(Paint.Style.STROKE);c.drawLine(x,y-r*.6f,x,y+r*.6f,p);return;}
+            c.drawPath(a,p); p.setColor(0xFFFFFFFF);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(2));c.drawPath(a,p);
         }
         @Override public boolean onTouchEvent(android.view.MotionEvent e) {
             float x=e.getX(),y=e.getY();
@@ -1039,7 +1067,10 @@ public class MainActivity extends Activity {
                 for(int i=0;i<6;i++) if(!placed[i]&&Math.hypot(x-sx[i],y-sy[i])<dp(42)){selectedShape=i;dragX=x;dragY=y;invalidate();return true;}
             } else if(e.getAction()==android.view.MotionEvent.ACTION_MOVE&&selectedShape>=0){dragX=x;dragY=y;invalidate();return true;}
             else if(e.getAction()==android.view.MotionEvent.ACTION_UP&&selectedShape>=0){
-                int i=selectedShape; if(Math.hypot(x-tx[i],y-ty[i])<dp(58)){placed[i]=true;}
+                int i=selectedShape; if(Math.hypot(x-tx[i],y-ty[i])<dp(62)){placed[i]=true;
+                    ValueAnimator pop=ValueAnimator.ofFloat(0.75f,1.18f,1f); pop.setDuration(260);
+                    pop.addUpdateListener(a->{celebrationScale=(Float)a.getAnimatedValue();invalidate();}); pop.start();
+                    if(soundEnabled && speech!=null) speech.speak("Great job!",TextToSpeech.QUEUE_FLUSH,null,null);}
                 selectedShape=-1;invalidate();return true;
             }
             return true;
