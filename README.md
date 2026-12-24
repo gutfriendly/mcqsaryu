@@ -94,3 +94,11 @@ The Understand button now gives a concrete, spoken-teacher-style explanation for
 - Maze Explorer: child drags a star through a simple grid maze using touch; walls block movement, and reaching the house completes the maze. Includes restart and in-app/hardware Back navigation.
 - Shape Sorting Lab: six draggable 2D/3D shapes (circle, square, triangle, sphere, cube, cone) must be dropped onto shuffled matching name targets. Includes restart and progress feedback.
 - Harishri's UKG profile and existing quiz content are not changed by these additions.
+
+
+## v18 – Puzzle navigation and maze progression
+- Maze Explorer now generates 20 deterministic, connected maze layouts (one per level) with Previous, Next, and Restart controls.
+- Puzzle board Back controls return to the puzzle hub; puzzle hub Back returns to Twinkle Learning Home. Android system Back follows the same page hierarchy.
+- Shape Builder remains one six-piece HOUSE (घर) assembly activity. Its six pieces are explicitly named ROOF 1, ROOF 2, WALL 1, WALL 2, DOOR, and WINDOW.
+- Shape Builder is not represented as 20 different shape puzzles in this build.
+- Build and physical-device touch testing are not certified in this environment; test the ZIP in Android Studio and on the target phone.

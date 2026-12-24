@@ -11,6 +11,7 @@ import android.graphics.Path;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.widget.*;
 import android.content.SharedPreferences;
@@ -69,6 +70,8 @@ public class MainActivity extends Activity {
     private boolean backDialogShowing = false;
     private boolean puzzleBoardActive = false;
     private boolean puzzleHubActive = false;
+    private boolean activePuzzleIsMaze = false;
+    private int activePuzzleLevel = 1;
 
     private LinearLayout root, content, optionsBox;
     private TextView feedback, progressLabel;
@@ -164,7 +167,19 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (android.os.Build.VERSION.SDK_INT < 33) handleAppBack();
+        handleAppBack();
+    }
+
+    // Some Android devices deliver the hardware Back key through key dispatch
+    // rather than the legacy callback. Keep navigation consistent on both paths.
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (android.os.Build.VERSION.SDK_INT < 33 && event.getKeyCode() == KeyEvent.KEYCODE_BACK
+                && event.getAction() == KeyEvent.ACTION_UP) {
+            handleAppBack();
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
     }
 
     @Override
@@ -921,6 +936,9 @@ public class MainActivity extends Activity {
         puzzleBoardActive = false;
         puzzleHubActive = true;
         base();
+        Button hubBack = bigButton("← BACK TO TWINKLE", ink);
+        content.addView(hubBack, match()); hubBack.setOnClickListener(v -> { puzzleHubActive=false; showLearningHome(); });
+        addGap(content, 8);
         addHero("🧩 Twinkle's Brain Games", "Little challenges for clever thinking!");
         addCard("🧭 Maze Explorer", "Use your finger to guide the little star through the maze. Find the finish!", 0xFFEAF4FF);
         Button maze = bigButton("▶ PLAY THE MAZE", purple);
@@ -931,21 +949,39 @@ public class MainActivity extends Activity {
         content.addView(shapes, match()); shapes.setOnClickListener(v -> showPuzzleBoard(false));
         addGap(content, 12);
         addText("Learn by moving, trying and discovering. No timer and no pressure!", 14, muted, false, Gravity.CENTER);
-        Button back = bigButton("← BACK TO TWINKLE", ink);
-        content.addView(back, match()); back.setOnClickListener(v -> showLearningHome());
     }
 
     private void showPuzzleBoard(boolean mazeMode) {
+        showPuzzleBoard(mazeMode, 1);
+    }
+
+    private void showPuzzleBoard(boolean mazeMode, int requestedLevel) {
+        activePuzzleIsMaze = mazeMode;
+        activePuzzleLevel = Math.max(1, Math.min(20, requestedLevel));
         puzzleHubActive = false;
         puzzleBoardActive = true;
         base();
-        addHero(mazeMode ? "🧭 Maze Explorer" : "🧩 Shape Builder",
-                mazeMode ? "Finger se raasta follow karo aur ghar tak pahucho!" : "Pieces ko drag karke broken shape jodo!");
-        PuzzleBoardView board = new PuzzleBoardView(mazeMode);
+        Button pageBack = bigButton("← BACK TO PUZZLE GAMES", ink);
+        content.addView(pageBack, match());
+        pageBack.setOnClickListener(v -> { puzzleBoardActive=false; showPuzzleHub(); });
+        addGap(content, 6);
+        addHero(mazeMode ? "🧭 Maze Explorer • Level " + activePuzzleLevel : "🧩 Shape Builder • Level " + activePuzzleLevel,
+                mazeMode ? "Finger se raasta follow karo aur ghar tak pahucho!" : "HOUSE (घर): named pieces ko drag karke jodo!");
+        PuzzleBoardView board = new PuzzleBoardView(mazeMode, activePuzzleLevel);
         content.addView(board, new LinearLayout.LayoutParams(-1, dp(430)));
         addGap(content, 8);
-        Button reset = bigButton("↻ START AGAIN", purple);
-        content.addView(reset, match()); reset.setOnClickListener(v -> showPuzzleBoard(mazeMode));
+        LinearLayout levelNav = new LinearLayout(this); levelNav.setOrientation(LinearLayout.HORIZONTAL);
+        Button previous = bigButton("← PREVIOUS", sky);
+        Button next = bigButton(mazeMode ? (activePuzzleLevel == 20 ? "🏆 FINISHED" : "NEXT →") : "HOUSE PARTS", green);
+        levelNav.addView(previous, new LinearLayout.LayoutParams(0, dp(52), 1));
+        levelNav.addView(next, new LinearLayout.LayoutParams(0, dp(52), 1));
+        content.addView(levelNav, match());
+        previous.setEnabled(activePuzzleLevel > 1);
+        previous.setOnClickListener(v -> showPuzzleBoard(mazeMode, activePuzzleLevel - 1));
+        next.setEnabled(mazeMode && activePuzzleLevel < 20);
+        if (mazeMode) next.setOnClickListener(v -> showPuzzleBoard(true, activePuzzleLevel + 1));
+        Button reset = bigButton("↻ RESTART THIS LEVEL", purple);
+        content.addView(reset, match()); reset.setOnClickListener(v -> showPuzzleBoard(mazeMode, activePuzzleLevel));
         Button back = bigButton("← PUZZLE GAMES", ink);
         content.addView(back, match()); back.setOnClickListener(v -> { puzzleBoardActive=false; showPuzzleHub(); });
     }
@@ -965,16 +1001,28 @@ public class MainActivity extends Activity {
         private int shapePiecesDone = 0;
         private float celebrationScale = 1f;
         private float dragX, dragY;
-        private final int[][] open = {
-            {1,0,0,0,0,0,0},
-            {1,0,1,1,1,1,0},
-            {1,1,1,1,0,1,0},
-            {0,0,0,1,0,1,0},
-            {0,0,0,1,0,1,0},
-            {0,0,0,1,1,1,1},
-            {0,0,0,0,0,0,1}
-        };
-        PuzzleBoardView(boolean maze) { super(MainActivity.this); mazeMode=maze; setLayerType(View.LAYER_TYPE_SOFTWARE,null); }
+        private final int[][] open = new int[7][7];
+        PuzzleBoardView(boolean maze, int requestedLevel) { super(MainActivity.this); mazeMode=maze; level=requestedLevel; setLayerType(View.LAYER_TYPE_SOFTWARE,null); if(mazeMode) generateMaze(level); }
+        private void generateMaze(int seed) {
+            // Deterministic randomized depth-first maze: every level has a connected route.
+            for(int y=0;y<7;y++) for(int x=0;x<7;x++) open[y][x]=0;
+            boolean[][] visited=new boolean[7][7];
+            java.util.Random random=new java.util.Random(7919L*seed+37);
+            java.util.ArrayList<int[]> stack=new java.util.ArrayList<>();
+            stack.add(new int[]{0,0}); visited[0][0]=true; open[0][0]=1;
+            int[][] dirs={{1,0},{-1,0},{0,1},{0,-1}};
+            while(!stack.isEmpty()) {
+                int[] cur=stack.get(stack.size()-1); java.util.ArrayList<int[]> choices=new java.util.ArrayList<>();
+                for(int[] d:dirs){int nx=cur[0]+d[0],ny=cur[1]+d[1];if(nx>=0&&nx<7&&ny>=0&&ny<7&&!visited[ny][nx])choices.add(d);}
+                if(choices.isEmpty()){stack.remove(stack.size()-1);continue;}
+                int[] d=choices.get(random.nextInt(choices.size()));int nx=cur[0]+d[0],ny=cur[1]+d[1];
+                visited[ny][nx]=true;open[ny][nx]=1;stack.add(new int[]{nx,ny});
+            }
+            // Open a few extra connections on later levels to vary the challenge.
+            int extras=Math.min(10,seed/2);
+            for(int i=0;i<extras;i++){int x=random.nextInt(7),y=random.nextInt(7);if((x+y)%2==0)open[y][x]=1;}
+            mazeX=0;mazeY=0;mazeMoves=0;mazeWon=false;
+        }
         @Override protected void onDraw(Canvas c) {
             super.onDraw(c); c.drawColor(0xFFF8F7FF);
             if (mazeMode) drawMaze(c); else drawShapes(c);
@@ -984,7 +1032,7 @@ public class MainActivity extends Activity {
         }
         private void drawMaze(Canvas c) {
             float cell=Math.min((getWidth()-dp(36))/7f,(getHeight()-dp(95))/7f), left=(getWidth()-cell*7)/2f, top=dp(42);
-            text(c,"START ⭐",left,dp(25),13,ink,true);
+            text(c,"LEVEL "+level+" / 20   START ⭐",left,dp(25),13,ink,true);
             for(int y=0;y<7;y++) for(int x=0;x<7;x++) {
                 float l=left+x*cell,t=top+y*cell;
                 p.setStyle(Paint.Style.FILL); p.setColor(open[y][x]==1?0xFFD9E5F4:0xFF59627F); c.drawRoundRect(l+2,t+2,l+cell-2,t+cell-2,dp(5),dp(5),p);
@@ -1005,7 +1053,8 @@ public class MainActivity extends Activity {
         }
         private void drawShapes(Canvas c) {
             // A friendly tangram-style house assembled from six separate pieces.
-            text(c,"LEVEL 1  •  BUILD THE LITTLE HOUSE",dp(16),dp(25),13,ink,true);
+            text(c,"SHAPE ASSEMBLY  •  HOUSE (घर)",dp(16),dp(25),15,ink,true);
+            text(c,"Find each piece by its name and join it",dp(16),dp(48),11,muted,false);
             float cx=getWidth()/2f, top=dp(95), unit=Math.min(getWidth()/5.4f,dp(68));
             float roofY=top+unit*.9f, bodyY=top+unit*2.55f;
             // Soft target silhouette and dotted piece outlines.
@@ -1020,8 +1069,12 @@ public class MainActivity extends Activity {
                 sx[i]=starts[i][0]; sy[i]=starts[i][1]; tx[i]=targets[i][0]; ty[i]=targets[i][1];
                 if(!placed[i]){
                     p.setColor(0x55705AE6);p.setStyle(Paint.Style.FILL);c.drawCircle(tx[i],ty[i],unit*.38f,p);
-                    if(selectedShape!=i) drawHousePiece(c,i,sx[i],sy[i],unit*.38f);
-                } else drawHousePiece(c,i,tx[i],ty[i],unit*.38f);
+                    if(selectedShape!=i) drawHousePiece(c,i,sx[i],sy[i],unit*.34f);
+                    if(selectedShape!=i) text(c,housePieceName(i),sx[i]-dp(30),sy[i]+unit*.58f,9,ink,true);
+                } else {
+                    drawHousePiece(c,i,tx[i],ty[i],unit*.34f);
+                    text(c,housePieceName(i),tx[i]-dp(30),ty[i]+unit*.58f,9,green,true);
+                }
             }
             if(selectedShape>=0) drawHousePiece(c,selectedShape,dragX,dragY,unit*.4f);
             int count=0;for(boolean b:placed)if(b)count++;
@@ -1029,7 +1082,17 @@ public class MainActivity extends Activity {
                 p.setColor(0xFFFFD45C); p.setStyle(Paint.Style.FILL);
                 c.drawCircle(cx,top+unit*2.0f,dp(12)*celebrationScale,p);
             }
-            text(c,count==6?"BEAUTIFUL! YOU BUILT A HOUSE! ⭐":"Pieces joined: "+count+" / 6",dp(18),getHeight()-dp(12),14,count==6?green:ink,true);
+            text(c,count==6?"BEAUTIFUL! PUZZLE COMPLETE! ⭐":"Pieces joined: "+count+" / 6",dp(18),getHeight()-dp(12),14,count==6?green:ink,true);
+        }
+        private String housePieceName(int i) {
+            switch(i) {
+                case 0: return "ROOF 1";
+                case 1: return "ROOF 2";
+                case 2: return "WALL 1";
+                case 3: return "WALL 2";
+                case 4: return "DOOR";
+                default: return "WINDOW";
+            }
         }
         private void drawHousePiece(Canvas c,int i,float x,float y,float r){
             p.setStyle(Paint.Style.FILL); p.setColor(colors[i]); p.setStrokeWidth(dp(2));
@@ -1064,7 +1127,8 @@ public class MainActivity extends Activity {
                 return true;
             }
             if(e.getAction()==android.view.MotionEvent.ACTION_DOWN) {
-                for(int i=0;i<6;i++) if(!placed[i]&&Math.hypot(x-sx[i],y-sy[i])<dp(42)){selectedShape=i;dragX=x;dragY=y;invalidate();return true;}
+                // Start positions are laid out by the first draw pass; generous hit area helps small fingers.
+                for(int i=0;i<6;i++) if(!placed[i]&&Math.hypot(x-sx[i],y-sy[i])<dp(58)){selectedShape=i;dragX=x;dragY=y;invalidate();return true;}
             } else if(e.getAction()==android.view.MotionEvent.ACTION_MOVE&&selectedShape>=0){dragX=x;dragY=y;invalidate();return true;}
             else if(e.getAction()==android.view.MotionEvent.ACTION_UP&&selectedShape>=0){
                 int i=selectedShape; if(Math.hypot(x-tx[i],y-ty[i])<dp(62)){placed[i]=true;
