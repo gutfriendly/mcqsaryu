@@ -94,6 +94,14 @@ private class PuzzleScreen(
         Color.valueOf("#54B88A"), Color.valueOf("#9B7BE8"), Color.valueOf("#48B9C5"), Color.valueOf("#EF8C45")
     )
     private val pieceNames = arrayOf("BIG TRIANGLE A", "BIG TRIANGLE B", "MEDIUM TRIANGLE", "SMALL TRIANGLE A", "SMALL TRIANGLE B", "SQUARE", "PARALLELOGRAM")
+    private val shapeTitles = arrayOf(
+        "HOUSE", "BOAT", "FISH", "BIRD", "TREE",
+        "CAT", "RABBIT", "FLOWER", "KITE", "ROCKET",
+        "BUTTERFLY", "TRAIN", "CAR", "DUCK", "TURTLE",
+        "CASTLE", "ELEPHANT", "SHIP", "DINOSAUR", "AIRPLANE"
+    )
+    private val title: String
+        get() = shapeTitles[(level - 1).coerceIn(0, shapeTitles.lastIndex)]
     private val pieceKinds = intArrayOf(0, 0, 1, 2, 2, 3, 4)
     private val pieceSizes = floatArrayOf(1.0f, 1.0f, .72f, .48f, .48f, .62f, .72f)
 
