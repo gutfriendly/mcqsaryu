@@ -6,7 +6,12 @@
         android:allowBackup="true"
         android:enableOnBackInvokedCallback="true"
         android:supportsRtl="true">
-        <activity android:name=".PuzzleGameActivity" android:exported="false" android:screenOrientation="unspecified" />
+        <activity
+            android:name=".PuzzleGameActivity"
+            android:exported="false"
+            android:screenOrientation="unspecified"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout"
+            android:launchMode="standard" />
         <activity
             android:name=".MainActivity"
             android:exported="true">

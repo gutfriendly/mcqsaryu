@@ -11,16 +11,8 @@ import com.badlogic.gdx.graphics.GL20
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.g2d.BitmapFont
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
-import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.badlogic.gdx.math.Vector2
-import com.badlogic.gdx.physics.box2d.Body
-import com.badlogic.gdx.physics.box2d.BodyDef
-import com.badlogic.gdx.physics.box2d.Box2D
-import com.badlogic.gdx.physics.box2d.CircleShape
-import com.badlogic.gdx.physics.box2d.PolygonShape
-import com.badlogic.gdx.physics.box2d.RayCastCallback
-import com.badlogic.gdx.physics.box2d.World
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -31,7 +23,7 @@ class PuzzleGameActivity : AndroidApplication() {
         super.onCreate(savedInstanceState)
         val config = AndroidApplicationConfiguration().apply {
             useImmersiveMode = false
-            numSamples = 2
+            numSamples = 0
         }
         val mode = intent.getStringExtra("start_mode") ?: "maze"
         val level = intent.getIntExtra("start_level", 1).coerceIn(1, 20)
@@ -56,7 +48,6 @@ private class PuzzleScreen(
     private val renderer = ShapeRenderer()
     private val batch = SpriteBatch()
     private val font = BitmapFont()
-    private lateinit var shapeNameTextures: Array<Texture>
     private var width = 0f
     private var height = 0f
     private var mode = startMode
@@ -69,9 +60,6 @@ private class PuzzleScreen(
     private var py = 0
     private var moves = 0
     private var won = false
-    private var mazeWorld: World? = null
-    private var playerBody: Body? = null
-    private val wallBodies = ArrayList<Body>()
     private var cell = 0f
     private var mazeLeft = 0f
     private var mazeTop = 0f
@@ -106,7 +94,6 @@ private class PuzzleScreen(
     private val pieceSizes = floatArrayOf(1.0f, 1.0f, .72f, .48f, .48f, .62f, .72f)
 
     override fun show() {
-        shapeNameTextures = Array(20) { i -> Texture(Gdx.files.internal("shape_names/shape_%02d.png".format(i + 1))) }
         Gdx.input.inputProcessor = object : InputAdapter() {
             override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
                 val x = screenX.toFloat(); val y = height - screenY.toFloat()
@@ -124,7 +111,7 @@ private class PuzzleScreen(
                         x > width * .72f -> {
                             if (mode == "maze") { if (won) { level = min(20, level + 1) }; createMaze() }
                             else if (completed) { level = min(20, level + 1); createShape() }
-                            else { pieceRotation[lastTouchedPiece] = (pieceRotation[lastTouchedPiece] + 45f) % 360f }
+                            else if (selected >= 0) { pieceRotation[selected] = (pieceRotation[selected] + 45f) % 360f }
                             return true
                         }
                         else -> { if (mode == "maze") createMaze() else createShape(); return true }
@@ -172,7 +159,6 @@ private class PuzzleScreen(
     private fun angleDistance(a: Float, b: Float): Float { val d = abs((a - b + 540f) % 360f - 180f); return d }
 
     private fun createMaze() {
-        disposeMaze()
         mazeSize = when (level) { in 1..5 -> 9; in 6..12 -> 13; else -> 17 }
         east = Array(mazeSize) { BooleanArray(mazeSize) }
         south = Array(mazeSize) { BooleanArray(mazeSize) }
@@ -197,48 +183,20 @@ private class PuzzleScreen(
             if (x < mazeSize - 1) east[y][x] = true else if (y < mazeSize - 1) south[y][x] = true
         }
         px = 0; py = 0; moves = 0; won = false
-        buildPhysicsWorld()
     }
 
-    private fun buildPhysicsWorld() {
-        Box2D.init()
-        val world = World(Vector2(0f, 0f), true); mazeWorld = world
-        val staticDef = BodyDef().apply { type = BodyDef.BodyType.StaticBody }
-        val wall = PolygonShape()
-        // A cell-space wall is a thin static Box2D fixture. These bodies mirror the visible maze walls.
-        fun addWall(x: Float, y: Float, hx: Float, hy: Float) {
-            val body = world.createBody(staticDef); wall.setAsBox(hx, hy); body.createFixture(wall, 0f); wallBodies.add(body)
-        }
-        for (y in 0 until mazeSize) for (x in 0 until mazeSize) {
-            if (x < mazeSize - 1 && !east[y][x]) addWall(x + 1f, y + .5f, .035f, .5f)
-            if (y < mazeSize - 1 && !south[y][x]) addWall(x + .5f, y + 1f, .5f, .035f)
-        }
-        wall.dispose()
-        val playerDef = BodyDef().apply { type = BodyDef.BodyType.DynamicBody; position.set(.5f, .5f); fixedRotation = true; linearDamping = 8f }
-        playerBody = world.createBody(playerDef)
-        val circle = CircleShape().apply { radius = .24f }
-        playerBody?.createFixture(circle, 1f); circle.dispose()
-    }
-
-    private fun disposeMaze() {
-        mazeWorld?.let { world -> world.dispose() }
-        mazeWorld = null; wallBodies.clear(); playerBody = null
-    }
+    // The maze grid itself is the collision authority. Avoid loading optional
+    // native physics libraries on Android; this keeps entry reliable on devices
+    // where an ABI-specific Box2D library may be unavailable.
 
     private fun canMove(nx: Int, ny: Int): Boolean {
         if (nx !in 0 until mazeSize || ny !in 0 until mazeSize) return false
-        val passageOpen = when { nx > px -> east[py][px]; nx < px -> east[py][nx]; ny > py -> south[py][px]; else -> south[ny][px] }
-        if (!passageOpen) return false
-        // Box2D ray-casts between adjacent cell centers so a wall fixture blocks movement too.
-        val world = mazeWorld ?: return false
-        var hitWall = false
-        world.rayCast(object : RayCastCallback {
-            override fun reportRayFixture(fixture: com.badlogic.gdx.physics.box2d.Fixture, point: Vector2, normal: Vector2, fraction: Float): Float {
-                hitWall = true
-                return fraction
-            }
-        }, Vector2(px + .5f, py + .5f), Vector2(nx + .5f, ny + .5f))
-        return !hitWall
+        return when {
+            nx > px -> east[py][px]
+            nx < px -> east[py][nx]
+            ny > py -> south[py][px]
+            else -> south[ny][px]
+        }
     }
 
     private fun movePlayer(tx: Int, ty: Int) {
@@ -246,7 +204,6 @@ private class PuzzleScreen(
         if (won || abs(tx - px) + abs(ty - py) != 1) return
         if (!canMove(tx, ty)) return
         px = tx; py = ty; moves++
-        playerBody?.setTransform(px + .5f, py + .5f, 0f)
         if (px == mazeSize - 1 && py == mazeSize - 1) won = true
     }
 
@@ -307,7 +264,6 @@ private class PuzzleScreen(
     }
 
     private fun drawMaze(delta: Float) {
-        mazeWorld?.step(min(delta, .033f), 6, 2)
         cell = min((width - 40f) / mazeSize, (height - 170f) / mazeSize)
         mazeLeft = (width - cell * mazeSize) / 2f; mazeTop = height - 78f - cell * mazeSize
         renderer.begin(ShapeRenderer.ShapeType.Filled)
@@ -389,5 +345,5 @@ private class PuzzleScreen(
     override fun pause() {}
     override fun resume() {}
     override fun hide() {}
-    override fun dispose() { disposeMaze(); renderer.dispose(); batch.dispose(); font.dispose(); if (::shapeNameTextures.isInitialized) shapeNameTextures.forEach { it.dispose() } }
+    override fun dispose() { renderer.dispose(); batch.dispose(); font.dispose() }
 }
