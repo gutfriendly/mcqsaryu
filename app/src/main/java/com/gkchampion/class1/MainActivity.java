@@ -909,7 +909,7 @@ public class MainActivity extends Activity {
             LinearLayout puzzles = cardBox(0xFFEAF8EF);
             puzzles.addView(label("🧩  BRAIN GAMES & SHAPE LAB", 19, ink, true));
             addGap(puzzles, 5);
-            puzzles.addView(label("Finger-control maze • Broken-picture shape building • Drag & drop", 14, muted, false));
+            puzzles.addView(label("Finger-control maze • Picture-guided shape building • Drag & drop", 14, muted, false));
             content.addView(puzzles, match()); addGap(content, 10);
             puzzles.setOnClickListener(v -> showPuzzleHub());
         }
@@ -937,18 +937,34 @@ public class MainActivity extends Activity {
         puzzleHubActive = true;
         base();
         Button hubBack = bigButton("← BACK TO TWINKLE", ink);
-        content.addView(hubBack, match()); hubBack.setOnClickListener(v -> { puzzleHubActive=false; showLearningHome(); });
-        addGap(content, 8);
-        addHero("🧩 Twinkle's Brain Games", "Little challenges for clever thinking!");
-        addCard("🧭 Maze Explorer", "Use your finger to guide the little star through the maze. Find the finish!", 0xFFEAF4FF);
-        Button maze = bigButton("▶ PLAY THE MAZE", purple);
-        content.addView(maze, match()); maze.setOnClickListener(v -> showPuzzleBoard(true));
+        content.addView(hubBack, match());
+        hubBack.setOnClickListener(v -> { puzzleHubActive=false; showLearningHome(); });
+        addGap(content, 10);
+        addHero("✨ BRAIN GAMES STUDIO", "Play • Explore • Create • Become a little problem solver!");
+        addCard("🌈 YOUR ADVENTURE STARTS HERE", "Choose a game, pick a level and collect stars as you learn. No timer and no pressure.", 0xFFEFEAFF);
+
+        LinearLayout mazeCard = cardBox(0xFFEAF4FF);
+        mazeCard.addView(label("🧭  MAZE EXPLORER", 21, ink, true));
+        addGap(mazeCard, 5);
+        mazeCard.addView(label("Guide your little explorer through winding paths, tricky turns and dead ends. Reach the glowing goal!", 14, muted, false));
+        addGap(mazeCard, 10);
+        Button maze = bigButton("🚀  EXPLORE THE MAZE", purple);
+        mazeCard.addView(maze, match());
+        content.addView(mazeCard, match());
+        maze.setOnClickListener(v -> showPuzzleBoard(true));
         addGap(content, 12);
-        addCard("🧩 Shape Builder", "Broken picture ke colourful pieces ko finger se drag karke jodo.", 0xFFFFF2DE);
-        Button shapes = bigButton("▶ PLAY SHAPE PUZZLE", green);
-        content.addView(shapes, match()); shapes.setOnClickListener(v -> showPuzzleBoard(false));
+
+        LinearLayout shapeCard = cardBox(0xFFFFF2DE);
+        shapeCard.addView(label("🧩  SHAPE BUILDER", 21, ink, true));
+        addGap(shapeCard, 5);
+        shapeCard.addView(label("Move colourful pieces, turn them around and bring a picture to life — one piece at a time.", 14, muted, false));
+        addGap(shapeCard, 10);
+        Button shapes = bigButton("🎨  CREATE WITH SHAPES", green);
+        shapeCard.addView(shapes, match());
+        content.addView(shapeCard, match());
+        shapes.setOnClickListener(v -> showPuzzleBoard(false));
         addGap(content, 12);
-        addText("Learn by moving, trying and discovering. No timer and no pressure!", 14, muted, false, Gravity.CENTER);
+        addCard("⭐  LITTLE STEPS, BIG WINS", "Every level is a new challenge. Try again whenever you like — mistakes are part of learning!", 0xFFEFFFF4);
     }
 
     private void showPuzzleBoard(boolean mazeMode) {
@@ -961,10 +977,33 @@ public class MainActivity extends Activity {
         puzzleHubActive = false;
         puzzleBoardActive = true;
         base();
-        addHero("🎮 Brain Games Studio", "Maze Explorer aur Shape Builder — powered by LibGDX");
-        addCard(mazeMode ? "🧭 Maze Explorer" : "🧩 Shape Builder",
-                mazeMode ? "20 real mazes • walls • dead ends • touch movement" : "20 geometric assembly puzzles • drag • rotate • snap", 0xFFEAF4FF);
-        Button launch = bigButton("▶ OPEN GAME", green);
+        Button back = bigButton("← BACK TO GAME STUDIO", ink);
+        content.addView(back, match());
+        back.setOnClickListener(v -> { puzzleBoardActive=false; showPuzzleHub(); });
+        addGap(content, 8);
+        addHero(mazeMode ? "🧭 MAZE ADVENTURE" : "🧩 SHAPE CREATIVE LAB",
+                mazeMode ? "Find your way through 20 exciting mazes!" : "Build 20 colourful pictures, piece by piece!");
+        addCard(mazeMode ? "🌳 READY, EXPLORER?" : "🎨 READY, CREATOR?",
+                mazeMode ? "Move through the corridors. Watch out for walls and find the green finish." : "Drag a piece to its matching place. Rotate it when needed and complete the picture.",
+                mazeMode ? 0xFFEAF4FF : 0xFFFFF2DE);
+        addText("CHOOSE YOUR LEVEL", 16, ink, true, Gravity.CENTER);
+        addGap(content, 8);
+        for (int row=0; row<4; row++) {
+            LinearLayout levels = new LinearLayout(this);
+            levels.setOrientation(LinearLayout.HORIZONTAL);
+            levels.setGravity(Gravity.CENTER);
+            for (int col=0; col<5; col++) {
+                final int selectedLevel = row*5+col+1;
+                Button levelButton = bigButton(String.valueOf(selectedLevel), selectedLevel==activePuzzleLevel ? purple : sky);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(48), 1f);
+                lp.setMargins(dp(3), dp(3), dp(3), dp(3));
+                levels.addView(levelButton, lp);
+                levelButton.setOnClickListener(v -> { activePuzzleLevel=selectedLevel; showPuzzleBoard(mazeMode, selectedLevel); });
+            }
+            content.addView(levels, match());
+        }
+        addGap(content, 12);
+        Button launch = bigButton(mazeMode ? "▶  START MAZE ADVENTURE" : "▶  START SHAPE CHALLENGE", green);
         content.addView(launch, match());
         launch.setOnClickListener(v -> {
             android.content.Intent intent = new android.content.Intent(MainActivity.this, PuzzleGameActivity.class);
@@ -972,10 +1011,8 @@ public class MainActivity extends Activity {
             intent.putExtra("start_level", activePuzzleLevel);
             startActivity(intent);
         });
-        addGap(content, 10);
-        Button back = bigButton("← BACK TO PUZZLE GAMES", ink);
-        content.addView(back, match());
-        back.setOnClickListener(v -> { puzzleBoardActive=false; showPuzzleHub(); });
+        addGap(content, 8);
+        addText("Take your time. You can always come back and try again! 💛", 13, muted, false, Gravity.CENTER);
     }
 
     private void showParentProgress(){

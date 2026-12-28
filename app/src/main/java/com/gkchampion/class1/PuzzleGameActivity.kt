@@ -1,349 +1,213 @@
 package com.gkchampion.class1
 
+import android.app.Activity
 import android.os.Bundle
-import com.badlogic.gdx.Game
-import com.badlogic.gdx.Gdx
-import com.badlogic.gdx.InputAdapter
-import com.badlogic.gdx.backends.android.AndroidApplication
-import com.badlogic.gdx.backends.android.AndroidApplicationConfiguration
-import com.badlogic.gdx.graphics.Color
-import com.badlogic.gdx.graphics.GL20
-import com.badlogic.gdx.graphics.OrthographicCamera
-import com.badlogic.gdx.graphics.g2d.BitmapFont
-import com.badlogic.gdx.graphics.g2d.SpriteBatch
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer
-import com.badlogic.gdx.math.Vector2
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.view.MotionEvent
+import android.view.View
+import android.content.SharedPreferences
+import android.graphics.Typeface
+import android.os.Build
 import kotlin.math.abs
-import kotlin.math.max
 import kotlin.math.min
 import kotlin.random.Random
 
-class PuzzleGameActivity : AndroidApplication() {
+/** Native Android implementation: no LibGDX, OpenGL or native game libraries. */
+class PuzzleGameActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val config = AndroidApplicationConfiguration().apply {
-            useImmersiveMode = false
-            numSamples = 0
-        }
         val mode = intent.getStringExtra("start_mode") ?: "maze"
         val level = intent.getIntExtra("start_level", 1).coerceIn(1, 20)
-        initialize(LearningPuzzleGame(mode, level) { finish() }, config)
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
+        setContentView(PuzzleCanvas(this, mode, level) { finish() })
     }
+    override fun onBackPressed() { finish() }
 }
 
-private class LearningPuzzleGame(
-    private val initialMode: String,
-    private val initialLevel: Int,
-    private val leaveGame: () -> Unit
-) : Game() {
-    override fun create() { setScreen(PuzzleScreen(initialMode, initialLevel, leaveGame)) }
-}
-
-private class PuzzleScreen(
-    startMode: String,
+private class PuzzleCanvas(
+    context: android.content.Context,
+    private var mode: String,
     startLevel: Int,
-    private val leaveGame: () -> Unit
-) : com.badlogic.gdx.ScreenAdapter() {
-    private val camera = OrthographicCamera()
-    private val renderer = ShapeRenderer()
-    private val batch = SpriteBatch()
-    private val font = BitmapFont()
-    private var width = 0f
-    private var height = 0f
-    private var mode = startMode
-    private var page = "game"
-    private var level = startLevel.coerceIn(1, 20)
-    private var mazeSize = 9
-    private lateinit var east: Array<BooleanArray>
-    private lateinit var south: Array<BooleanArray>
-    private var px = 0
-    private var py = 0
-    private var moves = 0
-    private var won = false
-    private var cell = 0f
-    private var mazeLeft = 0f
-    private var mazeTop = 0f
-    private var selected = -1
-    private var lastTouchedPiece = 0
-    private var dragX = 0f
-    private var dragY = 0f
-    private var dragStartX = 0f
-    private var dragStartY = 0f
-    private var placed = BooleanArray(7)
-    private var pieceX = FloatArray(7)
-    private var pieceY = FloatArray(7)
-    private var pieceRotation = FloatArray(7)
-    private var targets = Array(7) { Vector2() }
-    private var rotations = FloatArray(7)
-    private var shapeScale = 1f
-    private var completed = false
-    private val colors = arrayOf(
-        Color.valueOf("#F16B83"), Color.valueOf("#55A7E8"), Color.valueOf("#F5B84B"),
-        Color.valueOf("#54B88A"), Color.valueOf("#9B7BE8"), Color.valueOf("#48B9C5"), Color.valueOf("#EF8C45")
+    private val exit: () -> Unit
+) : View(context) {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val prefs: SharedPreferences = context.getSharedPreferences("brain_games_progress", android.content.Context.MODE_PRIVATE)
+    private val emoji = arrayOf("🏠","⛵","🐟","🐦","🌳","🐱","🐰","🌸","🪁","🚀","🦋","🚂","🚗","🦆","🐢","🏰","🐘","🚢","🦕","✈️")
+    private val hindiNames = arrayOf("घर","नाव","मछली","पक्षी","पेड़","बिल्ली","खरगोश","फूल","पतंग","रॉकेट","तितली","रेलगाड़ी","कार","बत्तख","कछुआ","महल","हाथी","जहाज़","डायनासोर","हवाई जहाज़")
+    private val titles = arrayOf("HOUSE", "BOAT", "FISH", "BIRD", "TREE", "CAT", "RABBIT", "FLOWER", "KITE", "ROCKET", "BUTTERFLY", "TRAIN", "CAR", "DUCK", "TURTLE", "CASTLE", "ELEPHANT", "SHIP", "DINOSAUR", "AIRPLANE")
+    private var level = startLevel.coerceIn(1,20)
+    private var n = 9
+    private var east = Array(9) { BooleanArray(9) }
+    private var south = Array(9) { BooleanArray(9) }
+    private var px = 0; private var py = 0; private var moves = 0; private var won = false
+    private var cell = 1f; private var left = 0f; private var top = 0f
+    private var selected = -1; private var completed = false
+    private var dragMoved = false
+    private var lastTouchX = 0f; private var lastTouchY = 0f
+    private val placed = BooleanArray(7)
+    private val pieceX = FloatArray(7); private val pieceY = FloatArray(7)
+    private val startX = FloatArray(7); private val startY = FloatArray(7)
+    private val rotations = FloatArray(7); private val targetX = FloatArray(7); private val targetY = FloatArray(7)
+    private val targetRot = FloatArray(7)
+    private val colors = intArrayOf(0xffef7188.toInt(),0xff55a7e8.toInt(),0xfff5b84b.toInt(),0xff54b88a.toInt(),0xff9b7be8.toInt(),0xff48b9c5.toInt(),0xffef8c45.toInt())
+    // Twenty distinct seven-piece target arrangements. Coordinates are normalized around the board centre.
+    private val layouts = arrayOf(
+        arrayOf(-.48f to .38f, .48f to .38f, -.48f to -.02f, .48f to -.02f, 0f to -.48f, -.16f to -.48f, .16f to -.48f), // house
+        arrayOf(-.62f to .18f, -.38f to .38f, -.12f to .44f, .16f to .44f, .43f to .35f, .62f to .16f, 0f to -.38f), // boat
+        arrayOf(-.58f to 0f, -.28f to .34f, .12f to .40f, .52f to .18f, .48f to -.18f, .10f to -.38f, -.34f to -.30f), // fish
+        arrayOf(-.42f to .28f, -.10f to .42f, .24f to .30f, .52f to .05f, .28f to -.30f, -.08f to -.40f, -.48f to -.10f), // bird
+        arrayOf(0f to .48f, -.34f to .20f, .34f to .20f, -.48f to -.12f, 0f to -.12f, .48f to -.12f, 0f to -.48f), // tree
+        arrayOf(-.46f to .28f, -.12f to .42f, .28f to .26f, .48f to -.08f, .18f to -.38f, -.24f to -.38f, -.50f to -.08f), // cat
+        arrayOf(-.48f to .28f, -.12f to .42f, .30f to .26f, .50f to -.08f, .28f to -.40f, -.16f to -.40f, -.48f to -.08f), // rabbit
+        arrayOf(0f to .46f, -.40f to .24f, .40f to .24f, -.52f to -.12f, 0f to -.12f, .52f to -.12f, 0f to -.48f), // flower
+        arrayOf(0f to .48f, -.42f to .08f, .42f to .08f, -.42f to -.34f, .42f to -.34f, 0f to -.48f, .18f to .26f), // kite
+        arrayOf(0f to .48f, -.36f to .18f, .36f to .18f, -.36f to -.18f, .36f to -.18f, -.22f to -.46f, .22f to -.46f), // rocket
+        arrayOf(-.48f to .18f, -.28f to .42f, 0f to .26f, .28f to .42f, .48f to .18f, .28f to -.20f, -.28f to -.20f), // butterfly
+        arrayOf(-.56f to .24f, -.28f to .34f, 0f to .34f, .28f to .34f, .56f to .24f, -.28f to -.30f, .28f to -.30f), // train
+        arrayOf(-.52f to .20f, -.26f to .36f, .12f to .36f, .48f to .20f, .40f to -.18f, -.30f to -.18f, 0f to -.42f), // car
+        arrayOf(-.46f to .20f, -.18f to .40f, .18f to .40f, .48f to .20f, .28f to -.20f, -.12f to -.42f, -.48f to -.12f), // duck
+        arrayOf(-.48f to .20f, -.18f to .38f, .18f to .38f, .48f to .20f, .42f to -.20f, 0f to -.42f, -.42f to -.20f), // turtle
+        arrayOf(-.48f to .30f, -.16f to .44f, .16f to .44f, .48f to .30f, -.48f to -.12f, 0f to -.12f, .48f to -.12f), // castle
+        arrayOf(-.48f to .22f, -.20f to .40f, .18f to .40f, .48f to .18f, .42f to -.20f, 0f to -.42f, -.42f to -.20f), // elephant
+        arrayOf(-.60f to .16f, -.36f to .36f, -.08f to .42f, .20f to .42f, .52f to .26f, .36f to -.26f, -.36f to -.26f), // ship
+        arrayOf(-.48f to .20f, -.20f to .40f, .16f to .40f, .48f to .18f, .40f to -.20f, 0f to -.42f, -.42f to -.20f), // dinosaur
+        arrayOf(-.54f to .20f, -.28f to .38f, 0f to .44f, .28f to .38f, .54f to .20f, .28f to -.22f, -.28f to -.22f) // airplane
     )
-    private val pieceNames = arrayOf("BIG TRIANGLE A", "BIG TRIANGLE B", "MEDIUM TRIANGLE", "SMALL TRIANGLE A", "SMALL TRIANGLE B", "SQUARE", "PARALLELOGRAM")
-    private val shapeTitles = arrayOf(
-        "HOUSE", "BOAT", "FISH", "BIRD", "TREE",
-        "CAT", "RABBIT", "FLOWER", "KITE", "ROCKET",
-        "BUTTERFLY", "TRAIN", "CAR", "DUCK", "TURTLE",
-        "CASTLE", "ELEPHANT", "SHIP", "DINOSAUR", "AIRPLANE"
-    )
-    private val title: String
-        get() = shapeTitles[(level - 1).coerceIn(0, shapeTitles.lastIndex)]
-    private val pieceKinds = intArrayOf(0, 0, 1, 2, 2, 3, 4)
-    private val pieceSizes = floatArrayOf(1.0f, 1.0f, .72f, .48f, .48f, .62f, .72f)
-
-    override fun show() {
-        Gdx.input.inputProcessor = object : InputAdapter() {
-            override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
-                val x = screenX.toFloat(); val y = height - screenY.toFloat()
-                if (page == "hub") {
-                    if (y > height * .48f) { mode = if (x < width / 2f) "maze" else "shape"; level = 1; page = "game"; if (mode == "maze") createMaze() else createShape() }
-                    return true
-                }
-                if (y < 58f) {
-                    if (x < width * .35f && level > 1) { level--; if (mode == "maze") createMaze() else createShape(); return true }
-                    if (x > width * .65f && (mode == "maze" || completed) && level < 20) { level++; if (mode == "maze") createMaze() else createShape(); return true }
-                }
-                if (y > height - 72f) {
-                    when {
-                        x < width * .28f -> { leaveGame(); return true }
-                        x > width * .72f -> {
-                            if (mode == "maze") { if (won) { level = min(20, level + 1) }; createMaze() }
-                            else if (completed) { level = min(20, level + 1); createShape() }
-                            else if (selected >= 0) { pieceRotation[selected] = (pieceRotation[selected] + 45f) % 360f }
-                            return true
-                        }
-                        else -> { if (mode == "maze") createMaze() else createShape(); return true }
-                    }
-                }
-                if (mode == "maze") {
-                    if (cell > 0f) {
-                        val gx = ((x - mazeLeft) / cell).toInt(); val gy = ((y - mazeTop) / cell).toInt()
-                        if (gx in 0 until mazeSize && gy in 0 until mazeSize && !won) movePlayer(gx, gy)
-                    }
-                } else {
-                    if (completed) { level = min(20, level + 1); createShape(); return true }
-                    if (y < 120f && x > width * .68f) { if (selected >= 0) pieceRotation[selected] = (pieceRotation[selected] + 45f) % 360f; return true }
-                    for (i in 0 until 7) if (!placed[i] && Vector2(x - pieceX[i], y - pieceY[i]).len() < 48f) {
-                        selected = i; lastTouchedPiece = i; dragX = x; dragY = y; dragStartX = pieceX[i]; dragStartY = pieceY[i]; return true
-                    }
-                }
-                return true
-            }
-            override fun touchDragged(screenX: Int, screenY: Int, pointer: Int): Boolean {
-                val x = screenX.toFloat(); val y = height - screenY.toFloat()
-                if (mode == "shape" && selected >= 0) { dragX = x; dragY = y; pieceX[selected] = dragX; pieceY[selected] = dragY }
-                else if (mode == "maze" && cell > 0f && !won) {
-                    val gx = ((x - mazeLeft) / cell).toInt(); val gy = ((y - mazeTop) / cell).toInt()
-                    if (gx in 0 until mazeSize && gy in 0 until mazeSize) movePlayer(gx, gy)
-                }
-                return true
-            }
-            override fun touchUp(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
-                if (mode == "shape" && selected >= 0) {
-                    val i = selected
-                    val dx = pieceX[i] - targets[i].x; val dy = pieceY[i] - targets[i].y
-                    if (Vector2(dx, dy).len() < max(28f, width * .055f) && angleDistance(pieceRotation[i], rotations[i]) < 46f) {
-                        pieceX[i] = targets[i].x; pieceY[i] = targets[i].y; pieceRotation[i] = rotations[i]; placed[i] = true
-                        completed = placed.all { it }
-                    } else { pieceX[i] = dragStartX; pieceY[i] = dragStartY }
-                    selected = -1
-                }
-                return true
-            }
-        }
-        if (mode == "maze") createMaze() else createShape()
-    }
-
-    private fun angleDistance(a: Float, b: Float): Float { val d = abs((a - b + 540f) % 360f - 180f); return d }
-
-    private fun createMaze() {
-        mazeSize = when (level) { in 1..5 -> 9; in 6..12 -> 13; else -> 17 }
-        east = Array(mazeSize) { BooleanArray(mazeSize) }
-        south = Array(mazeSize) { BooleanArray(mazeSize) }
-        val visited = Array(mazeSize) { BooleanArray(mazeSize) }
-        val random = Random(9109 + level * 7919)
-        val stack = ArrayList<Pair<Int, Int>>()
-        stack.add(0 to 0); visited[0][0] = true
-        val dirs = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)
+    init { isFocusable = true; if (mode == "maze") makeMaze() else makeShape() }
+    private fun makeMaze() {
+        n = if (level <= 5) 9 else if (level <= 12) 13 else 17
+        east = Array(n) { BooleanArray(n) }; south = Array(n) { BooleanArray(n) }
+        val seen = Array(n) { BooleanArray(n) }; val rnd = Random(9109 + level * 7919)
+        val stack = mutableListOf(0 to 0); seen[0][0] = true
+        val dirs = listOf(1 to 0,-1 to 0,0 to 1,0 to -1)
         while (stack.isNotEmpty()) {
-            val (x, y) = stack.last()
-            val options = dirs.filter { (dx, dy) -> x + dx in 0 until mazeSize && y + dy in 0 until mazeSize && !visited[y + dy][x + dx] }
-            if (options.isEmpty()) stack.removeAt(stack.lastIndex) else {
-                val (dx, dy) = options[random.nextInt(options.size)]; val nx = x + dx; val ny = y + dy
-                if (dx == 1) east[y][x] = true else if (dx == -1) east[y][nx] = true else if (dy == 1) south[y][x] = true else south[ny][x] = true
-                visited[ny][nx] = true; stack.add(nx to ny)
+            val (x,y) = stack.last()
+            val opts = dirs.filter { (dx,dy) -> x+dx in 0 until n && y+dy in 0 until n && !seen[y+dy][x+dx] }
+            if (opts.isEmpty()) stack.removeAt(stack.lastIndex) else {
+                val (dx,dy) = opts[rnd.nextInt(opts.size)]; val nx=x+dx; val ny=y+dy
+                if (dx==1) east[y][x]=true else if(dx == -1) east[y][nx]=true else if(dy==1) south[y][x]=true else south[ny][x]=true
+                seen[ny][nx]=true; stack.add(nx to ny)
             }
         }
-        // Carefully add a small number of extra passages on early levels; later levels retain more dead ends.
-        val extra = when (level) { in 1..5 -> 5; in 6..12 -> 3; else -> 1 }
-        repeat(extra) {
-            val x = random.nextInt(mazeSize); val y = random.nextInt(mazeSize)
-            if (x < mazeSize - 1) east[y][x] = true else if (y < mazeSize - 1) south[y][x] = true
-        }
-        px = 0; py = 0; moves = 0; won = false
+        repeat(if(level<=5) 5 else if(level<=12) 3 else 1) { val x=rnd.nextInt(n); val y=rnd.nextInt(n); if(x<n-1)east[y][x]=true else if(y<n-1)south[y][x]=true }
+        px=0; py=0; moves=0; won=false
     }
-
-    // The maze grid itself is the collision authority. Avoid loading optional
-    // native physics libraries on Android; this keeps entry reliable on devices
-    // where an ABI-specific Box2D library may be unavailable.
-
-    private fun canMove(nx: Int, ny: Int): Boolean {
-        if (nx !in 0 until mazeSize || ny !in 0 until mazeSize) return false
-        return when {
-            nx > px -> east[py][px]
-            nx < px -> east[py][nx]
-            ny > py -> south[py][px]
-            else -> south[ny][px]
+    private fun canMove(x:Int,y:Int):Boolean = when { x>px -> east[py][px]; x<px -> east[py][x]; y>py -> south[py][px]; else -> south[y][px] }
+    private fun moveTo(x:Int,y:Int) {
+        if (!won && x in 0 until n && y in 0 until n && abs(x-px)+abs(y-py)==1 && canMove(x,y)) {
+            px=x; py=y; moves++
+            if (px==n-1 && py==n-1) {
+                won=true
+                prefs.edit().putInt("maze_unlocked", maxOf(level, prefs.getInt("maze_unlocked",1))).apply()
+            }
+            invalidate()
         }
     }
-
-    private fun movePlayer(tx: Int, ty: Int) {
-        // One adjacent cell per touch sample: the finger must trace corridors and cannot jump over walls.
-        if (won || abs(tx - px) + abs(ty - py) != 1) return
-        if (!canMove(tx, ty)) return
-        px = tx; py = ty; moves++
-        if (px == mazeSize - 1 && py == mazeSize - 1) won = true
+    private fun makeShape() {
+        selected=-1; completed=false; for(i in 0..6) placed[i]=false
+        val w=width.toFloat().coerceAtLeast(320f); val h=height.toFloat().coerceAtLeast(480f); val cx=w/2; val cy=h*.53f; val r=min(w,h)*.17f
+        val a=layouts[(level-1).coerceIn(0, layouts.lastIndex)]
+        for(i in 0..6) { targetX[i]=cx+a[i].first*r*1.45f; targetY[i]=cy+a[i].second*r*1.45f; targetRot[i]=0f; pieceX[i]=w*(.17f+(i%4)*.22f); pieceY[i]=h*(.15f+(i/4)*.12f); startX[i]=pieceX[i];startY[i]=pieceY[i];rotations[i]=0f }
     }
-
-    private fun createShape() {
-        selected = -1; placed = BooleanArray(7); completed = false
-        val centerX = width * .5f; val centerY = height * .55f
-        val radius = min(width, height) * .17f
-        // Twenty distinct arrangements: each level has a different target silhouette and rotation pattern.
-        val pattern = level - 1
-        val layouts = arrayOf(
-            arrayOf(-.48f to .42f, .48f to .42f, -.48f to -.02f, .48f to -.02f, 0f to -.52f, -.15f to -.48f, .15f to -.48f), // house
-            arrayOf(-.62f to .12f, -.20f to .30f, .25f to .32f, .62f to .12f, -.45f to -.32f, 0f to -.30f, .45f to -.30f), // boat
-            arrayOf(-.58f to .12f, -.18f to .36f, .22f to .36f, .58f to .12f, -.32f to -.30f, .10f to -.32f, .48f to -.25f), // fish
-            arrayOf(-.58f to .28f, -.15f to .42f, .30f to .28f, .58f to -.05f, .10f to -.35f, -.35f to -.28f, -.55f to -.05f), // bird
-            arrayOf(0f to .52f, -.38f to .12f, .38f to .12f, -.55f to -.42f, -.18f to -.42f, .18f to -.42f, .55f to -.42f), // tree
-            arrayOf(-.52f to .38f, 0f to .48f, .52f to .38f, -.45f to -.08f, .45f to -.08f, -.25f to -.48f, .25f to -.48f), // cat
-            arrayOf(-.48f to .45f, .48f to .45f, -.50f to .02f, .50f to .02f, -.30f to -.42f, .30f to -.42f, 0f to -.15f), // rabbit
-            arrayOf(0f to .50f, -.48f to .12f, .48f to .12f, -.48f to -.30f, .48f to -.30f, 0f to -.48f, 0f to .02f), // flower
-            arrayOf(-.55f to .35f, .55f to .35f, -.55f to -.35f, .55f to -.35f, 0f to .42f, 0f to -.42f, 0f to 0f), // kite
-            arrayOf(0f to .52f, -.42f to .12f, .42f to .12f, -.42f to -.30f, .42f to -.30f, 0f to -.52f, 0f to -.08f), // rocket
-            arrayOf(-.55f to .22f, -.18f to .45f, .18f to .45f, .55f to .22f, -.42f to -.30f, 0f to -.42f, .42f to -.30f), // butterfly
-            arrayOf(-.60f to .30f, -.20f to .30f, .20f to .30f, .60f to .30f, -.45f to -.32f, 0f to -.32f, .45f to -.32f), // train
-            arrayOf(-.58f to .20f, -.18f to .40f, .22f to .40f, .58f to .20f, -.45f to -.30f, 0f to -.30f, .45f to -.30f), // car
-            arrayOf(-.50f to .38f, 0f to .50f, .50f to .38f, -.45f to -.05f, .45f to -.05f, -.20f to -.45f, .20f to -.45f), // duck
-            arrayOf(-.55f to .20f, -.18f to .42f, .18f to .42f, .55f to .20f, -.45f to -.30f, 0f to -.42f, .45f to -.30f), // turtle
-            arrayOf(-.55f to .38f, 0f to .50f, .55f to .38f, -.55f to -.05f, .55f to -.05f, -.25f to -.45f, .25f to -.45f), // castle
-            arrayOf(-.60f to .20f, -.20f to .42f, .20f to .42f, .60f to .20f, -.42f to -.30f, 0f to -.42f, .42f to -.30f), // elephant
-            arrayOf(-.60f to .18f, -.20f to .40f, .20f to .40f, .60f to .18f, -.48f to -.32f, 0f to -.42f, .48f to -.32f), // ship
-            arrayOf(-.58f to .32f, -.18f to .42f, .18f to .42f, .58f to .32f, -.48f to -.25f, 0f to -.42f, .48f to -.25f), // dinosaur
-            arrayOf(-.60f to .25f, -.20f to .42f, .20f to .42f, .60f to .25f, -.45f to -.32f, 0f to -.42f, .45f to -.32f) // airplane
-        )
-        val arrangement = layouts[pattern]
-        val shift = (pattern * 11) % 360
-        for (i in 0 until 7) {
-            targets[i] = Vector2(centerX + arrangement[i].first * radius * 1.45f, centerY + arrangement[i].second * radius * 1.45f)
-            rotations[i] = ((i * 45 + shift.toInt()) % 360).toFloat()
-            val col = i % 4; val row = i / 4
-            pieceX[i] = width * (.17f + col * .22f); pieceY[i] = height * (.15f + row * .12f)
-            pieceRotation[i] = ((i * 90) % 360).toFloat()
+    override fun onSizeChanged(w:Int,h:Int,oldw:Int,oldh:Int) { if(mode=="shape")makeShape() }
+    override fun onDraw(c:Canvas) {
+        super.onDraw(c); c.drawColor(0xfff6f6ff.toInt())
+        p.color=0xff283354.toInt();p.textSize=27f;p.typeface=android.graphics.Typeface.create("sans-serif-medium",0)
+        c.drawText("← BACK",18f,38f,p); c.drawText("LEVEL $level / 20",width*.40f,38f,p); c.drawText(if(mode=="maze") if(won) { if(level<20) "NEXT →" else "DONE ✓" } else "↻ RESET" else if(completed) { if(level<20) "NEXT →" else "DONE ✓" } else "↻ ROTATE",width-150f,38f,p)
+        if(mode=="maze") drawMaze(c) else drawShape(c)
+    }
+    private fun swipeMazeTo(tx:Int,ty:Int) {
+        if(tx !in 0 until n || ty !in 0 until n || won) return
+        // Walk every crossed cell, so a fast finger swipe cannot jump through walls.
+        var guard=0
+        while((px!=tx || py!=ty) && guard++ < n*n) {
+            val dx=tx-px; val dy=ty-py
+            val nx=if(dx!=0) px+(if(dx>0) 1 else -1) else px
+            val ny=if(dx==0 && dy!=0) py+(if(dy>0) 1 else -1) else py
+            if(!canMove(nx,ny)) break
+            moveTo(nx,ny)
         }
     }
-
-    override fun render(delta: Float) {
-        Gdx.gl.glClearColor(.965f, .965f, 1f, 1f); Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT)
-        val w = Gdx.graphics.width.toFloat(); val h = Gdx.graphics.height.toFloat()
-        if (w != width || h != height) { width = w; height = h; camera.setToOrtho(false, w, h); if (mode == "maze") createMaze() else createShape() }
-        camera.update(); renderer.projectionMatrix = camera.combined; batch.projectionMatrix = camera.combined
-        if (mode == "maze") drawMaze(delta) else drawShape()
-        drawHeader()
+    private fun drawMaze(c:Canvas) {
+        cell=min((width-40f)/n,(height-180f)/n);left=(width-cell*n)/2;top=height-95f-cell*n
+        p.color=0xffe7f0fa.toInt();c.drawRect(left,top,left+cell*n,top+cell*n,p)
+        p.color=0xff34445f.toInt();p.strokeWidth=maxOf(4f,cell*.075f);p.strokeCap=Paint.Cap.SQUARE
+        c.drawLine(left,top,left,top+cell*n,p);c.drawLine(left,top+cell*n,left+cell*(n-1),top+cell*n,p);c.drawLine(left+cell*n,top,left+cell*n,top+cell*n,p);c.drawLine(left+cell,top,left+cell*n,top,p)
+        for(y in 0 until n)for(x in 0 until n){if(x<n-1&&!east[y][x])c.drawLine(left+(x+1)*cell,top+y*cell,left+(x+1)*cell,top+(y+1)*cell,p);if(y<n-1&&!south[y][x])c.drawLine(left+x*cell,top+(y+1)*cell,left+(x+1)*cell,top+(y+1)*cell,p)}
+        p.style=Paint.Style.FILL;p.color=0xff77d7a3.toInt();c.drawCircle(left+(n-.5f)*cell,top+(n-.5f)*cell,cell*.30f,p);p.color=0xffffc83d.toInt();c.drawCircle(left+(px+.5f)*cell,top+(py+.5f)*cell,cell*.29f,p)
+        p.color=0xff263653.toInt();p.textSize=20f;c.drawText("${if(level<=5)"EASY" else if(level<=12)"MEDIUM" else "HARD"}  •  MOVES: $moves",20f,height-65f,p);c.drawText(if(won)if(level<20)"WELL DONE!  Tap NEXT to continue" else "AMAZING!  ALL 20 MAZES COMPLETE!" else "Trace corridors. Walls block the way!",20f,height-35f,p)
     }
-
-    private fun drawHeader() {
-        batch.begin(); font.color = Color.valueOf("#283354"); font.data.setScale(1.25f)
-        font.draw(batch, "← BACK", 18f, height - 24f)
-        font.draw(batch, "LEVEL $level / 20", width * .43f, height - 24f)
-        font.draw(batch, if (mode == "maze") (if (won) "NEXT →" else "↻ RESET") else (if (completed) "NEXT →" else "↻ ROTATE"), width - 112f, height - 24f)
-        font.data.setScale(1f); batch.end()
+    private fun drawShape(c:Canvas) {
+        p.color=0xffe9ecf8.toInt();c.drawRoundRect(RectF(width*.08f,height*.19f,width*.92f,height*.79f),34f,34f,p)
+        // Picture guide helps children understand the object they are assembling.
+        p.typeface=Typeface.create("sans-serif",Typeface.NORMAL);p.textAlign=Paint.Align.CENTER;p.textSize=min(width,height)*.19f
+        p.color=0x44334466;c.drawText(emoji[(level-1).coerceIn(0,19)],width/2f,height*.60f,p);p.textAlign=Paint.Align.LEFT
+        for(i in 0..6){drawPiece(c,i,targetX[i],targetY[i],0x667f8da8.toInt(),targetRot[i],.42f);if(!placed[i])drawPiece(c,i,pieceX[i],pieceY[i],colors[i],rotations[i],1f)}
+        p.color=0xff283354.toInt();p.textSize=24f;c.drawText(titles[(level-1).coerceIn(0,19)],20f,75f,p)
+        p.textSize=17f;c.drawText(hindiNames[(level-1).coerceIn(0,19)],20f,101f,p)
+        c.drawText("Drag a piece to its shadow • Tap ROTATE to turn it",20f,126f,p)
+        c.drawText("${placed.count{it}} / 7 pieces placed",20f,height-75f,p)
+        if(completed){p.color=0xff26965e.toInt();p.textSize=28f;c.drawText(if(level<20)"GREAT JOB!  ★  NEXT LEVEL →" else "AMAZING!  ALL 20 DONE! ⭐",width*.08f,height-35f,p)}
     }
-
-    private fun drawMaze(delta: Float) {
-        cell = min((width - 40f) / mazeSize, (height - 170f) / mazeSize)
-        mazeLeft = (width - cell * mazeSize) / 2f; mazeTop = height - 78f - cell * mazeSize
-        renderer.begin(ShapeRenderer.ShapeType.Filled)
-        renderer.color = Color.valueOf("#E6F0FA"); renderer.rect(mazeLeft, mazeTop, cell * mazeSize, cell * mazeSize)
-        for (y in 0 until mazeSize) for (x in 0 until mazeSize) {
-            renderer.color = if ((x + y) % 2 == 0) Color.valueOf("#F0F6FC") else Color.valueOf("#E3EDF7")
-            renderer.rect(mazeLeft + x * cell + 1f, mazeTop + y * cell + 1f, cell - 2f, cell - 2f)
+    private fun drawPiece(c:Canvas,i:Int,x:Float,y:Float,color:Int,rotation:Float,alpha:Float) {
+        val s=min(width,height)*.055f*if(i==0||i==1)1f else if(i==2||i==6).72f else if(i==3||i==4).48f else .62f
+        val path=Path()
+        when (i % 5) {
+            0 -> { path.moveTo(-s,-s); path.lineTo(s,-s); path.lineTo(0f,s); path.close() }
+            1 -> { path.addRect(-s*.82f,-s*.82f,s*.82f,s*.82f,Path.Direction.CW) }
+            2 -> { path.moveTo(0f,-s); path.lineTo(s*.9f,0f); path.lineTo(0f,s); path.lineTo(-s*.9f,0f); path.close() }
+            3 -> { path.moveTo(-s,-s*.65f); path.lineTo(s,-s*.65f); path.lineTo(s*.65f,s*.65f); path.lineTo(-s*.65f,s*.65f); path.close() }
+            else -> { path.addOval(RectF(-s,-s,s,s),Path.Direction.CW) }
         }
-        renderer.color = Color.valueOf("#34445F"); val t = max(4f, cell * .075f)
-        // Thick outer border, with clear start/finish gates.
-        renderer.rect(mazeLeft, mazeTop, t, cell * mazeSize)
-        renderer.rect(mazeLeft, mazeTop + cell * mazeSize - t, cell * (mazeSize - 1), t)
-        renderer.rect(mazeLeft + cell * mazeSize - t, mazeTop, t, cell * mazeSize)
-        renderer.rect(mazeLeft + cell, mazeTop, cell * (mazeSize - 1), t)
-        for (y in 0 until mazeSize) for (x in 0 until mazeSize) {
-            if (x < mazeSize - 1 && !east[y][x]) renderer.rect(mazeLeft + (x + 1) * cell - t / 2f, mazeTop + y * cell, t, cell)
-            if (y < mazeSize - 1 && !south[y][x]) renderer.rect(mazeLeft + x * cell, mazeTop + (y + 1) * cell - t / 2f, cell, t)
+        p.color=color;p.alpha=(255*alpha).toInt();c.save();c.translate(x,y);c.rotate(rotation);c.drawPath(path,p);c.restore();p.alpha=255
+    }
+    override fun onTouchEvent(e:MotionEvent):Boolean {
+        val x=e.x; val y=e.y
+        when(e.action){
+            MotionEvent.ACTION_DOWN -> {
+                lastTouchX=x; lastTouchY=y; dragMoved=false
+                if(y<62f){
+                    if(x<width*.28f){exit();return true}
+                    if(x>width*.72f){
+                        if(mode=="maze") { if(won && level<20) level++; if(won && level==20){android.widget.Toast.makeText(context,"All 20 mazes completed! ⭐",android.widget.Toast.LENGTH_SHORT).show();exit();return true}; makeMaze() }
+                        else if(completed) { if(level<20){level++;makeShape()}else{android.widget.Toast.makeText(context,"All 20 shape levels completed! ⭐",android.widget.Toast.LENGTH_SHORT).show();exit();return true} }
+                        else if(selected>=0) { rotations[selected]=(rotations[selected]+45f)%360f; performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP) }
+                        invalidate();return true
+                    }
+                    if(x in width*.28f..width*.72f){if(mode=="maze")makeMaze() else makeShape();invalidate();return true}
+                }
+                if(mode=="maze") { val gx=((x-left)/cell).toInt(); val gy=((y-top)/cell).toInt(); swipeMazeTo(gx,gy) }
+                else if(!completed){
+                    var hit=-1
+                    for(i in 0..6) if(!placed[i] && kotlin.math.hypot((x-pieceX[i]).toDouble(),(y-pieceY[i]).toDouble())<maxOf(52f,min(width,height)*.085f)){hit=i;break}
+                    if(hit>=0){selected=hit;lastTouchX=x;lastTouchY=y}
+                }
+                invalidate();return true
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if(mode=="maze") { val gx=((x-left)/cell).toInt(); val gy=((y-top)/cell).toInt(); swipeMazeTo(gx,gy) }
+                else if(selected>=0 && !completed){
+                    if(kotlin.math.hypot((x-lastTouchX).toDouble(),(y-lastTouchY).toDouble())>8.0)dragMoved=true
+                    pieceX[selected]=x;pieceY[selected]=y
+                }
+                lastTouchX=x;lastTouchY=y;invalidate();return true
+            }
+            MotionEvent.ACTION_UP -> {
+                if(mode=="shape" && selected>=0 && dragMoved){
+                    val i=selected
+                    val d=kotlin.math.hypot((pieceX[i]-targetX[i]).toDouble(),(pieceY[i]-targetY[i]).toDouble())
+                    val ad=abs((rotations[i]-targetRot[i]+540f)%360f-180f)
+                    if(d<maxOf(42.0,width*.085) && ad<48f){pieceX[i]=targetX[i];pieceY[i]=targetY[i];rotations[i]=targetRot[i];placed[i]=true;performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM);completed=placed.all{it};if(completed)prefs.edit().putInt("shape_unlocked",maxOf(level,prefs.getInt("shape_unlocked",1))).apply()}
+                    else {pieceX[i]=startX[i];pieceY[i]=startY[i]}
+                    selected=-1
+                }
+                invalidate();return true
+            }
+            MotionEvent.ACTION_CANCEL -> { if(mode=="shape" && selected>=0){pieceX[selected]=startX[selected];pieceY[selected]=startY[selected];selected=-1};invalidate();return true }
         }
-        renderer.color = Color.valueOf("#77D7A3"); renderer.circle(mazeLeft + (mazeSize - .5f) * cell, mazeTop + (mazeSize - .5f) * cell, cell * .30f)
-        renderer.color = Color.valueOf("#FFC83D"); renderer.circle(mazeLeft + (px + .5f) * cell, mazeTop + (py + .5f) * cell, cell * .29f)
-        renderer.end()
-        batch.begin(); font.color = Color.valueOf("#263653"); font.data.setScale(1f)
-        val diff = if (level <= 5) "EASY" else if (level <= 12) "MEDIUM" else "HARD"
-        font.draw(batch, "$diff  •  MOVES: $moves", 20f, 74f)
-        font.draw(batch, if (won) "WELL DONE!" else "Trace the corridors. Walls block the way!", 20f, 48f)
-        font.draw(batch, "← PREVIOUS", 20f, 20f); font.draw(batch, "NEXT →", width - 92f, 20f)
-        batch.end()
-        if (won) drawCelebration()
+        return true
     }
-
-    private fun drawShape() {
-        renderer.begin(ShapeRenderer.ShapeType.Filled)
-        // A soft target board with seven distinct geometric target silhouettes.
-        renderer.color = Color.valueOf("#E9ECF8"); renderer.circle(width / 2f, height * .53f, min(width, height) * .25f)
-        for (i in 0 until 7) {
-            drawPiece(i, targets[i].x, targets[i].y, pieceSizes[i] * min(width, height) * .055f, rotations[i], Color.valueOf("#AAB4D0").also { it.a = .42f })
-        }
-        for (i in 0 until 7) if (!placed[i] && i != selected) drawPiece(i, pieceX[i], pieceY[i], pieceSizes[i] * min(width, height) * .055f, pieceRotation[i], colors[i])
-        if (selected >= 0) drawPiece(selected, pieceX[selected], pieceY[selected], pieceSizes[selected] * min(width, height) * .06f, pieceRotation[selected], colors[selected])
-        renderer.end()
-        batch.begin(); font.color = Color.valueOf("#283354"); font.data.setScale(1.05f)
-        font.draw(batch, title, 20f, height - 62f)
-        font.data.setScale(.82f); font.draw(batch, "Drag the 7 pieces to the matching shadows. Tap ROTATE while holding a piece.", 20f, height - 88f)
-        font.draw(batch, "PIECES", 20f, 100f)
-        var count = 0; for (b in placed) if (b) count++
-        font.draw(batch, "$count / 7 joined", 20f, 74f)
-        font.draw(batch, "← PREVIOUS", 20f, 24f); font.draw(batch, if (completed) "NEXT →" else "FINISH TO UNLOCK →", width - 190f, 24f)
-        if (selected >= 0) font.draw(batch, pieceNames[selected], width * .42f, 100f)
-        if (completed) { font.color = Color.valueOf("#26965E"); font.data.setScale(1.3f); font.draw(batch, "GREAT JOB!  ★  NEXT LEVEL →", width * .20f, 44f) }
-        batch.end()
-        if (completed) drawCelebration()
-    }
-
-    private fun drawPiece(index: Int, x: Float, y: Float, size: Float, degrees: Float, color: Color) {
-        val angle = Math.toRadians(degrees.toDouble()); val c = kotlin.math.cos(angle).toFloat(); val s = kotlin.math.sin(angle).toFloat()
-        fun point(px: Float, py: Float): Vector2 = Vector2(x + (px * c - py * s) * size, y + (px * s + py * c) * size)
-        val pts = when (pieceKinds[index]) {
-            0 -> arrayOf(point(-1f, -1f), point(1f, -1f), point(-1f, 1f))
-            1 -> arrayOf(point(-1f, -1f), point(1f, -1f), point(0f, 1f))
-            2 -> arrayOf(point(-1f, -1f), point(1f, -1f), point(0f, 1f))
-            3 -> arrayOf(point(-.75f, -.75f), point(.75f, -.75f), point(.75f, .75f), point(-.75f, .75f))
-            else -> arrayOf(point(-1f, -.65f), point(.55f, -.65f), point(1f, .65f), point(-.55f, .65f))
-        }
-        renderer.color = color
-        if (pts.size == 3) renderer.triangle(pts[0].x, pts[0].y, pts[1].x, pts[1].y, pts[2].x, pts[2].y)
-        else { renderer.triangle(pts[0].x, pts[0].y, pts[1].x, pts[1].y, pts[2].x, pts[2].y); renderer.triangle(pts[0].x, pts[0].y, pts[2].x, pts[2].y, pts[3].x, pts[3].y) }
-        renderer.color = Color.WHITE
-        for (i in pts.indices) { val a = pts[i]; val b = pts[(i + 1) % pts.size]; renderer.rectLine(a, b, 2f) }
-    }
-
-    private fun drawCelebration() {
-        renderer.begin(ShapeRenderer.ShapeType.Filled)
-        val colors = arrayOf(Color.YELLOW, Color.CYAN, Color.PINK, Color.GREEN)
-        for (i in 0 until 18) { renderer.color = colors[i % colors.size]; val x = (width * ((i * 37 % 97) / 97f)); val y = (height * ((i * 23 % 79) / 100f)); renderer.circle(x, y, 3.5f) }
-        renderer.end()
-    }
-
-    override fun resize(width: Int, height: Int) { this.width = width.toFloat(); this.height = height.toFloat(); camera.setToOrtho(false, this.width, this.height); if (mode == "maze") createMaze() else createShape() }
-    override fun pause() {}
-    override fun resume() {}
-    override fun hide() {}
-    override fun dispose() { renderer.dispose(); batch.dispose(); font.dispose() }
 }

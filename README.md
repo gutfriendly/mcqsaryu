@@ -1,14 +1,18 @@
-# Learning World – Puzzle Engine v23 (Android stability pass)
+# Learning World – Brain Games v28
 
-This update keeps the existing Java learning app and its separate Kotlin/libGDX puzzle activity.
+This project retains the existing Learning World Java app and adds a native Android Brain Games experience for Twinkle.
 
-## Stability changes
-- Removed the optional Box2D native dependency and all Box2D initialization. Maze movement uses the generated grid passages as the single collision authority, avoiding ABI/native-library startup failures.
-- Disabled multisampling (`numSamples = 0`) to avoid unnecessary EGL/driver compatibility issues on older Android devices.
-- Removed unused shape texture loading from the prior version.
-- Kept the maze generator, level progression, shape drag/drop and the existing Java learning app.
+## Brain Games
+- Maze Adventure: 20 seeded maze levels, increasing grid sizes, walls/dead ends, finger movement with intermediate-cell collision checks, reset and completion feedback.
+- Shape Creative Lab: 20 named picture themes (English + Hindi), seven draggable geometric pieces, rotation control, target placement, haptic feedback and completion progression. A large emoji picture guide is shown for each theme.
+- Native Android Canvas implementation; no LibGDX, Box2D, OpenGL game engine or external game runtime dependencies.
+- Android Back returns from the game Activity to the level-selection screen.
 
 ## Build
-GitHub Actions uses Temurin Java 17 and Gradle 8.7 and runs `clean assembleDebug`. The workflow uploads the debug APK as `Learning-World-Puzzles-v23-APK`.
+GitHub Actions builds `app-debug.apk` with Java 17 and Gradle 8.7. Push to `main`/`master` or run the workflow manually.
 
-The ZIP and source-level checks can be performed here, but an Android SDK/device build and runtime test have not been run in this workspace. GitHub Actions remains the authoritative compile check.
+## Verification status
+The source and archive were statically checked in this workspace. Android SDK/Gradle build and on-device runtime testing were not available here. Run GitHub Actions and test on a physical device before treating this release as production verified.
+
+## Notes
+The shape activity uses picture-guide themes with geometric-piece placement; it is not a pixel-accurate jigsaw/tangram silhouette system. The 20 themes are named and distinct, but the final assembly is guided by the target positions and picture guide.
