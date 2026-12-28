@@ -8,6 +8,7 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.view.MotionEvent
 import android.view.View
+import androidx.core.view.WindowCompat
 import android.content.SharedPreferences
 import android.graphics.Typeface
 import android.os.Build
@@ -21,6 +22,9 @@ class PuzzleGameActivity : Activity() {
         super.onCreate(savedInstanceState)
         val mode = intent.getStringExtra("start_mode") ?: "maze"
         val level = intent.getIntExtra("start_level", 1).coerceIn(1, 20)
+        // Explicitly keep content inside system-bar safe areas on Android 15+
+        // (targetSdk 35 enforces edge-to-edge by default).
+        WindowCompat.setDecorFitsSystemWindows(window, true)
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
         setContentView(PuzzleCanvas(this, mode, level) { finish() })
     }
@@ -115,9 +119,24 @@ private class PuzzleCanvas(
     override fun onSizeChanged(w:Int,h:Int,oldw:Int,oldh:Int) { if(mode=="shape")makeShape() }
     override fun onDraw(c:Canvas) {
         super.onDraw(c); c.drawColor(0xfff6f6ff.toInt())
-        p.color=0xff283354.toInt();p.textSize=27f;p.typeface=android.graphics.Typeface.create("sans-serif-medium",0)
-        c.drawText("← BACK",18f,38f,p); c.drawText("LEVEL $level / 20",width*.40f,38f,p); c.drawText(if(mode=="maze") if(won) { if(level<20) "NEXT →" else "DONE ✓" } else "↻ RESET" else if(completed) { if(level<20) "NEXT →" else "DONE ✓" } else "↻ ROTATE",width-150f,38f,p)
+        // Safe, touch-friendly header and bottom action dock. Keep controls away
+        // from the status/navigation bars and give each action a generous hit area.
+        p.typeface=Typeface.create("sans-serif-medium",Typeface.NORMAL)
+        val density=resources.displayMetrics.density
+        val pad=16f*density
+        val headerH=64f*density
+        p.color=0xff283354.toInt()
+        p.textSize=15f*density
+        p.textAlign=Paint.Align.LEFT
+        val backRect=RectF(pad, pad, pad+104f*density, pad+42f*density)
+        p.color=0xffe3eaf8.toInt(); c.drawRoundRect(backRect,22f*density,22f*density,p)
+        p.color=0xff283354.toInt(); c.drawText("‹  BACK",backRect.left+16f*density,backRect.centerY()+5f*density,p)
+        p.textAlign=Paint.Align.CENTER
+        p.textSize=16f*density
+        c.drawText("LEVEL $level / 20",width/2f,backRect.centerY()+5f*density,p)
+        p.textAlign=Paint.Align.LEFT
         if(mode=="maze") drawMaze(c) else drawShape(c)
+        drawActionDock(c, density)
     }
     private fun swipeMazeTo(tx:Int,ty:Int) {
         if(tx !in 0 until n || ty !in 0 until n || won) return
@@ -131,26 +150,48 @@ private class PuzzleCanvas(
             moveTo(nx,ny)
         }
     }
+    private fun drawActionDock(c:Canvas, density:Float) {
+        val h=height.toFloat()
+        val y=h-76f*density
+        val left=16f*density
+        val right=width-16f*density
+        val gap=10f*density
+        val buttonW=(right-left-gap*2f)/3f
+        val labels= if(mode=="maze") arrayOf("↻  RESET","HINT","${if(won) "NEXT  ›" else "GOAL  ●"}")
+                    else arrayOf("↻  RESET","⟳  ROTATE","${if(completed) "NEXT  ›" else "PLACE  ✦"}")
+        for(i in 0..2) {
+            val r=RectF(left+i*(buttonW+gap),y,left+i*(buttonW+gap)+buttonW,y+54f*density)
+            p.color=when(i){0->0xffdce8fb.toInt();1->0xffffe7ae.toInt();else->0xff8b75e8.toInt()}
+            c.drawRoundRect(r,18f*density,18f*density,p)
+            p.color=if(i==2) 0xffffffff.toInt() else 0xff283354.toInt()
+            p.textAlign=Paint.Align.CENTER
+            p.textSize=14f*density
+            c.drawText(labels[i],r.centerX(),r.centerY()+5f*density,p)
+        }
+        p.textAlign=Paint.Align.LEFT
+    }
     private fun drawMaze(c:Canvas) {
-        cell=min((width-40f)/n,(height-180f)/n);left=(width-cell*n)/2;top=height-95f-cell*n
+        cell=min((width-40f)/n,(height-250f)/n);left=(width-cell*n)/2;top=headerTop()+12f*densitySafe()
         p.color=0xffe7f0fa.toInt();c.drawRect(left,top,left+cell*n,top+cell*n,p)
         p.color=0xff34445f.toInt();p.strokeWidth=maxOf(4f,cell*.075f);p.strokeCap=Paint.Cap.SQUARE
         c.drawLine(left,top,left,top+cell*n,p);c.drawLine(left,top+cell*n,left+cell*(n-1),top+cell*n,p);c.drawLine(left+cell*n,top,left+cell*n,top+cell*n,p);c.drawLine(left+cell,top,left+cell*n,top,p)
         for(y in 0 until n)for(x in 0 until n){if(x<n-1&&!east[y][x])c.drawLine(left+(x+1)*cell,top+y*cell,left+(x+1)*cell,top+(y+1)*cell,p);if(y<n-1&&!south[y][x])c.drawLine(left+x*cell,top+(y+1)*cell,left+(x+1)*cell,top+(y+1)*cell,p)}
         p.style=Paint.Style.FILL;p.color=0xff77d7a3.toInt();c.drawCircle(left+(n-.5f)*cell,top+(n-.5f)*cell,cell*.30f,p);p.color=0xffffc83d.toInt();c.drawCircle(left+(px+.5f)*cell,top+(py+.5f)*cell,cell*.29f,p)
-        p.color=0xff263653.toInt();p.textSize=20f;c.drawText("${if(level<=5)"EASY" else if(level<=12)"MEDIUM" else "HARD"}  •  MOVES: $moves",20f,height-65f,p);c.drawText(if(won)if(level<20)"WELL DONE!  Tap NEXT to continue" else "AMAZING!  ALL 20 MAZES COMPLETE!" else "Trace corridors. Walls block the way!",20f,height-35f,p)
+        p.color=0xff263653.toInt();p.textSize=15f* densitySafe();c.drawText("${if(level<=5)"EASY" else if(level<=12)"MEDIUM" else "HARD"}  •  MOVES: $moves",20f,top+cell*n+25f*densitySafe(),p);c.drawText(if(won)if(level<20)"WELL DONE!  Tap NEXT to continue" else "AMAZING!  ALL 20 MAZES COMPLETE!" else "Trace corridors. Walls block the way!",20f,top+cell*n+48f*densitySafe(),p)
     }
+    private fun densitySafe():Float = resources.displayMetrics.density.coerceAtLeast(1f)
+    private fun headerTop():Float = 70f*densitySafe()
     private fun drawShape(c:Canvas) {
-        p.color=0xffe9ecf8.toInt();c.drawRoundRect(RectF(width*.08f,height*.19f,width*.92f,height*.79f),34f,34f,p)
+        p.color=0xffe9ecf8.toInt();c.drawRoundRect(RectF(width*.08f,height*.17f,width*.92f,height*.72f),34f,34f,p)
         // Picture guide helps children understand the object they are assembling.
         p.typeface=Typeface.create("sans-serif",Typeface.NORMAL);p.textAlign=Paint.Align.CENTER;p.textSize=min(width,height)*.19f
-        p.color=0x44334466;c.drawText(emoji[(level-1).coerceIn(0,19)],width/2f,height*.60f,p);p.textAlign=Paint.Align.LEFT
+        p.color=0x44334466;c.drawText(emoji[(level-1).coerceIn(0,19)],width/2f,height*.56f,p);p.textAlign=Paint.Align.LEFT
         for(i in 0..6){drawPiece(c,i,targetX[i],targetY[i],0x667f8da8.toInt(),targetRot[i],.42f);if(!placed[i])drawPiece(c,i,pieceX[i],pieceY[i],colors[i],rotations[i],1f)}
         p.color=0xff283354.toInt();p.textSize=24f;c.drawText(titles[(level-1).coerceIn(0,19)],20f,75f,p)
         p.textSize=17f;c.drawText(hindiNames[(level-1).coerceIn(0,19)],20f,101f,p)
         c.drawText("Drag a piece to its shadow • Tap ROTATE to turn it",20f,126f,p)
-        c.drawText("${placed.count{it}} / 7 pieces placed",20f,height-75f,p)
-        if(completed){p.color=0xff26965e.toInt();p.textSize=28f;c.drawText(if(level<20)"GREAT JOB!  ★  NEXT LEVEL →" else "AMAZING!  ALL 20 DONE! ⭐",width*.08f,height-35f,p)}
+        c.drawText("${placed.count{it}} / 7 pieces placed",20f,height-92f*densitySafe(),p)
+        if(completed){p.color=0xff26965e.toInt();p.textSize=28f;c.drawText(if(level<20)"GREAT JOB!  ★  Tap NEXT below" else "AMAZING!  ALL 20 DONE! ⭐",width*.08f,height-88f*densitySafe(),p)}
     }
     private fun drawPiece(c:Canvas,i:Int,x:Float,y:Float,color:Int,rotation:Float,alpha:Float) {
         val s=min(width,height)*.055f*if(i==0||i==1)1f else if(i==2||i==6).72f else if(i==3||i==4).48f else .62f
@@ -169,15 +210,23 @@ private class PuzzleCanvas(
         when(e.action){
             MotionEvent.ACTION_DOWN -> {
                 lastTouchX=x; lastTouchY=y; dragMoved=false
-                if(y<62f){
-                    if(x<width*.28f){exit();return true}
-                    if(x>width*.72f){
-                        if(mode=="maze") { if(won && level<20) level++; if(won && level==20){android.widget.Toast.makeText(context,"All 20 mazes completed! ⭐",android.widget.Toast.LENGTH_SHORT).show();exit();return true}; makeMaze() }
-                        else if(completed) { if(level<20){level++;makeShape()}else{android.widget.Toast.makeText(context,"All 20 shape levels completed! ⭐",android.widget.Toast.LENGTH_SHORT).show();exit();return true} }
-                        else if(selected>=0) { rotations[selected]=(rotations[selected]+45f)%360f; performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP) }
-                        invalidate();return true
+                val density=resources.displayMetrics.density.coerceAtLeast(1f)
+                if(y in (16f*density)..(64f*density) && x<132f*density){exit();return true}
+                if(y>height-86f*density) {
+                    val slot=(x/(width/3f)).toInt().coerceIn(0,2)
+                    when(slot) {
+                        0 -> { if(mode=="maze") makeMaze() else makeShape() }
+                        1 -> { if(mode=="shape" && selected>=0 && !completed) rotations[selected]=(rotations[selected]+45f)%360f
+                               else if(mode=="maze") android.widget.Toast.makeText(context,"Follow the corridors to the green goal.",android.widget.Toast.LENGTH_SHORT).show() }
+                        2 -> {
+                            if(mode=="maze" && won) {
+                                if(level<20){level++;makeMaze()} else {android.widget.Toast.makeText(context,"All 20 mazes completed! ⭐",android.widget.Toast.LENGTH_SHORT).show();exit();return true}
+                            } else if(mode=="shape" && completed) {
+                                if(level<20){level++;makeShape()} else {android.widget.Toast.makeText(context,"All 20 shape levels completed! ⭐",android.widget.Toast.LENGTH_SHORT).show();exit();return true}
+                            } else android.widget.Toast.makeText(context,if(mode=="maze")"Reach the green goal first!" else "Place all 7 pieces first!",android.widget.Toast.LENGTH_SHORT).show()
+                        }
                     }
-                    if(x in width*.28f..width*.72f){if(mode=="maze")makeMaze() else makeShape();invalidate();return true}
+                    invalidate();return true
                 }
                 if(mode=="maze") { val gx=((x-left)/cell).toInt(); val gy=((y-top)/cell).toInt(); swipeMazeTo(gx,gy) }
                 else if(!completed){
